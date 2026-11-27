@@ -41,8 +41,10 @@ export class ZipWriter {
   constructor(private write: (chunk: Uint8Array) => Promise<void>) {}
 
   /** Keeps names unique inside the archive ("a.jpg", "a (2).jpg"). */
-  private uniqueName(name: string) {
-    const clean = name.replace(/[\\/:*?"<>|]+/g, "_").trim() || "file";
+  private uniqueName(name: string, keepFolders = false) {
+    const safe = (n: string) => n.replace(/[\\/:*?"<>|]+/g, "_").trim() || "file";
+    // keepFolders: "a/b/c.jpg" stays a path inside the archive (each part cleaned on its own).
+    const clean = keepFolders ? name.split("/").filter(Boolean).map(safe).join("/") || "file" : safe(name);
     let out = clean;
     const dot = clean.lastIndexOf(".");
     const base = dot > 0 ? clean.slice(0, dot) : clean;
@@ -52,8 +54,8 @@ export class ZipWriter {
     return out;
   }
 
-  async add(fileName: string, data: Uint8Array, modified = new Date()) {
-    const name = enc.encode(this.uniqueName(fileName));
+  async add(fileName: string, data: Uint8Array, modified = new Date(), keepFolders = false) {
+    const name = enc.encode(this.uniqueName(fileName, keepFolders));
     const crc = crc32(data);
     const { time, date } = dosTime(modified);
     const h = new DataView(new ArrayBuffer(30));

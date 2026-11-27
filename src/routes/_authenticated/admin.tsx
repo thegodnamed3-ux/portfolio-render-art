@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, BarChart3, Images, Inbox, Layers, LayoutTemplate, LogOut, MessageSquareQuote, Send, Settings2, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, BarChart3, DatabaseBackup, Images, Inbox, Layers, LayoutTemplate, LogOut, MessageSquareQuote, Send, Settings2, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -31,6 +31,7 @@ import { UploadDock } from "@/components/admin/UploadDock";
 import { ReviewsTab } from "@/components/admin/ReviewsTab";
 import { RequestsTab, useNewRequests } from "@/components/admin/RequestsTab";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
+import { BackupTab } from "@/components/admin/BackupTab";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -172,7 +173,7 @@ function Shell({ children, onSignOut }: { children: ReactNode; onSignOut: () => 
   );
 }
 
-type Tab = "shoots" | "library" | "home" | "review" | "requests" | "clients" | "reviews" | "analytics" | "settings";
+type Tab = "shoots" | "library" | "home" | "review" | "requests" | "clients" | "reviews" | "analytics" | "backup" | "settings";
 const NAV: { group: string; items: { id: Tab; label: string; hint: string; Icon: LucideIcon }[] }[] = [
   {
     group: "Website",
@@ -195,6 +196,7 @@ const NAV: { group: string; items: { id: Tab; label: string; hint: string; Icon:
     group: "Studio",
     items: [
       { id: "analytics", label: "Analytics", hint: "Who visits the website and where they come from — without cookies.", Icon: BarChart3 },
+      { id: "backup", label: "Backup", hint: "Download every table and every stored photo as one ZIP.", Icon: DatabaseBackup },
       { id: "settings", label: "Settings", hint: "Contact links used across the site.", Icon: Settings2 },
     ],
   },
@@ -309,6 +311,8 @@ function Studio() {
 
         {tab === "settings" ? (
           <div className="space-y-10"><WhatsAppSetting /><BackupPanel shoots={shoots} links={links} media={media} /></div>
+        ) : tab === "backup" ? (
+          <BackupTab />
         ) : tab === "analytics" ? (
           <AnalyticsTab />
         ) : tab === "requests" ? (

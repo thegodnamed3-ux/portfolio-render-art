@@ -49,7 +49,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
  * spelling of the domain) move permanently to the main domain, same path. API calls and
  * server functions (Telegram webhook, forms) are never redirected.
  */
-const CANONICAL_HOST = "thegodnamed.ee";
+const CANONICAL_HOST = "www.thegodnamed.ee"; // Lovable serves the site on www (the bare domain redirects there)
 // www ↔ root is left to Lovable's own domain settings (so the two can never bounce between each other).
 const OLD_HOSTS = new Set(["thegodnamed.lovable.app"]);
 function redirectToCanonical(request: Request): Response | null {

@@ -16,4 +16,4 @@ Disallow: /g/
 Disallow: /c/
 Disallow: /api/
 
-Sitemap: https://thegodnamed.ee/sitemap.xml
+Sitemap: https://www.thegodnamed.ee/sitemap.xml

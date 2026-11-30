@@ -29,9 +29,9 @@ export const Route = createFileRoute("/gallery/$category_/$shoot")({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "thegodnamed", item: "https://thegodnamed.ee/" },
-        { "@type": "ListItem", position: 2, name: c.title, item: `https://thegodnamed.ee/gallery/${c.slug}` },
-        { "@type": "ListItem", position: 3, name: d.shoot.title, item: `https://thegodnamed.ee/gallery/${c.slug}/${d.shoot.id}` },
+        { "@type": "ListItem", position: 1, name: "thegodnamed", item: "https://www.thegodnamed.ee/" },
+        { "@type": "ListItem", position: 2, name: c.title, item: `https://www.thegodnamed.ee/gallery/${c.slug}` },
+        { "@type": "ListItem", position: 3, name: d.shoot.title, item: `https://www.thegodnamed.ee/gallery/${c.slug}/${d.shoot.id}` },
       ],
     } : null;
     return crumbs ? { ...head, scripts: [{ type: "application/ld+json", children: JSON.stringify(crumbs) }] } : head;

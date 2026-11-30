@@ -57,11 +57,11 @@ function businessSchema(image: string, reviews: PublicReview[]) {
   return {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
-    "@id": "https://thegodnamed.ee/#business",
+    "@id": "https://www.thegodnamed.ee/#business",
     name: "thegodnamed",
     alternateName: "Gor Arsakjan Photography",
     description: "Photographer and videographer in Tallinn: portraits, couples, commercial, automotive, video and real estate.",
-    url: "https://thegodnamed.ee/",
+    url: "https://www.thegodnamed.ee/",
     image,
     telephone: "+372 5800 0729",
     priceRange: "€€",

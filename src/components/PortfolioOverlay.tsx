@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { viewSrc } from "@/lib/photo-src";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { internalCategories } from "@/content/categories";
@@ -190,7 +191,7 @@ function Overlay({ initial, onClose }: { initial: string; onClose: () => void })
             <Viewer
               key={selected.s.id}
               embedded
-              items={selected.s.images.map((p) => ({ src: p.full, w: p.w, h: p.h, alt: selected.s.title }))}
+              items={selected.s.images.map((p) => ({ src: viewSrc(p), w: p.w, h: p.h, alt: selected.s.title }))}
               index={0}
               title={selected.s.title}
               onBack={() => setSelected(null)}

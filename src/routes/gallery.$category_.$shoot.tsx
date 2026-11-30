@@ -1,4 +1,5 @@
 import { Link, createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import { viewSrc } from "@/lib/photo-src";
 import { withLang } from "@/lib/seo";
 import { useEffect } from "react";
 import { CollapseIcon, GlassPage, PhotoTile } from "@/components/ArchiveParts";
@@ -45,7 +46,7 @@ function Shoot() {
   const { t, p } = useI18n();
   const navigate = useNavigate();
   const { open } = useLightbox();
-  const items = shoot.photos.map((ph) => ({ src: ph.full, w: ph.w, h: ph.h, alt: shoot.title }));
+  const items = shoot.photos.map((ph) => ({ src: viewSrc(ph), w: ph.w, h: ph.h, alt: shoot.title }));
   const n = shoot.photos.length;
 
   useEffect(() => {

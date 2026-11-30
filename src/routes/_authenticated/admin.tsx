@@ -25,7 +25,7 @@ import {
 import { cn } from "@/lib/utils";
 import { DeliveriesTab, createDeliveryFromFiles } from "@/components/admin/DeliveriesTab";
 import { ZipWriter } from "@/lib/zip";
-import { makeThumb } from "@/lib/thumbs";
+import { makeWebCopy } from "@/lib/thumbs";
 import { enqueueUploads, onUploadsFinished, uploadWithProgress, useUploads } from "@/lib/upload-queue";
 import { UploadDock } from "@/components/admin/UploadDock";
 import { ReviewsTab } from "@/components/admin/ReviewsTab";
@@ -106,17 +106,56 @@ async function readSize(file: File) {
   return r;
 }
 
-/** ~900px copy next to the original (for grids and phones); returns its long-lived link, or null. */
-async function smallCopy(source: Blob, path: string): Promise<string | null> {
-  const small = await makeThumb(source);
-  if (!small) return null;
-  const sp = path.replace(/\.[^.]+$/, "") + "-sm.jpg";
-  // No upsert (it needs an extra storage permission); a copy left by an earlier try is reused.
-  const up = await supabase.storage.from("portfolio").upload(sp, small, { contentType: "image/jpeg", cacheControl: "31536000" });
-  if (up.error && !/exist|duplicate/i.test(up.error.message)) throw up.error;
-  const s = await supabase.storage.from("portfolio").createSignedUrl(sp, 60 * 60 * 24 * 365 * 10);
-  return s.error ? null : s.data.signedUrl;
+/**
+ * Website copies next to the original: "-web" (≤2560px, for pages and the viewer) and "-sm"
+ * (≤900px, for grids and phones), WebP where the browser can write it. Originals stay untouched.
+ */
+async function webCopies(source: Blob, path: string): Promise<{ src: string; sm: string } | null> {
+  const base = path.replace(/\.[^.]+$/, "");
+  const put = async (max: number, suffix: string) => {
+    const c = await makeWebCopy(source, max);
+    if (!c) return null;
+    const p = `${base}-${suffix}.${c.ext}`;
+    // No upsert (it needs an extra storage permission); a copy left by an earlier try is reused.
+    const up = await supabase.storage.from("portfolio").upload(p, c.blob, { contentType: c.ext === "webp" ? "image/webp" : "image/jpeg", cacheControl: "31536000" });
+    if (up.error && !/exist|duplicate/i.test(up.error.message)) throw up.error;
+    const s = await supabase.storage.from("portfolio").createSignedUrl(p, 60 * 60 * 24 * 365 * 10);
+    return s.error ? null : s.data.signedUrl;
+  };
+  const src = await put(2560, "web");
+  const sm = await put(900, "sm");
+  return src && sm ? { src, sm } : null;
 }
+
+/** Storage path inside the portfolio bucket from a signed link (null for other links). */
+const pathOf = (url: string) => {
+  const m = /\/object\/sign\/portfolio\/([^?]+)/.exec(url);
+  return m ? decodeURIComponent(m[1]!) : null;
+};
+
+/** After photos got new website copies: swap their old links inside the homepage settings too. */
+async function swapLinksInSettings(map: Map<string, string>) {
+  if (!map.size) return;
+  const { data } = await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
+  if (!data) return;
+  const swap = (v: unknown): unknown => {
+    if (typeof v === "string") { const p = pathOf(v); return p && map.has(p) ? map.get(p)! : v; }
+    if (Array.isArray(v)) return v.map(swap);
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x)]));
+    return v;
+  };
+  const patch: Record<string, unknown> = {};
+  for (const k of ["hero_slides", "about_image", "featured_work", "featured_spotlight"] as const) {
+    const before = (data as Record<string, unknown>)[k];
+    if (before == null) continue;
+    const after = swap(before);
+    if (JSON.stringify(after) !== JSON.stringify(before)) patch[k] = after;
+  }
+  if (Object.keys(patch).length) await supabase.from("site_settings").update(patch as never).eq("id", 1);
+}
+
+/** A photo already has its light website copy. */
+const isOptimised = (m: { src: string }) => /-web\.(webp|jpg)(\?|$)/.test(pathOf(m.src) ?? m.src);
 
 /** Uploads files to private storage; returns inserted media rows. */
 async function uploadFiles(files: File[]): Promise<Media[]> {
@@ -130,8 +169,8 @@ async function uploadFiles(files: File[]): Promise<Media[]> {
     const signed = await supabase.storage.from("portfolio").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
     if (signed.error) throw signed.error;
     const url = signed.data.signedUrl;
-    const sm = (await smallCopy(file, path).catch(() => null)) ?? url;
-    const { data, error } = await supabase.from("media").insert({ sm, src: url, full_src: url, w, h, storage_path: path }).select("*").single();
+    const copies = await webCopies(file, path).catch(() => null);
+    const { data, error } = await supabase.from("media").insert({ sm: copies?.sm ?? url, src: copies?.src ?? url, full_src: url, w, h, storage_path: path }).select("*").single();
     if (error) throw error;
     out.push(data as Media);
   }
@@ -854,7 +893,8 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
     : (b.created_at ?? "").localeCompare(a.created_at ?? ""));
   const pickedList = media.filter((m) => picked.has(m.id));
   // One-time: small copies for photos uploaded before (their grid image was the full-size file).
-  const noSmall = media.filter((m) => m.storage_path && m.sm === m.full_src);
+  // Photos still served as their heavy original (or an old JPEG copy): make light WebP copies.
+  const noSmall = media.filter((m) => m.storage_path && !isOptimised(m));
   // Preview queue: every photo shows its own state (clock → spinner → tick), plus a bar with the count.
   const [pv, setPv] = useState<Record<string, PreviewStatus>>({});
   const [pvRun, setPvRun] = useState<{ done: number; total: number; failed: number } | null>(null);
@@ -864,6 +904,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
     if (!items.length) { toast.error("These photos have no original in storage to make previews from."); return; }
     let done = 0, failed = 0;
     let firstError = "";
+    const swapped = new Map<string, string>();
     setPv((p) => { const n = { ...p }; items.forEach((m) => { n[m.id] = "queued"; }); return n; });
     setPvRun({ done: 0, total: items.length, failed: 0 });
     const queue = [...items];
@@ -874,10 +915,11 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
         try {
           const r = await supabase.storage.from("portfolio").download(m.storage_path!);
           if (r.error || !r.data) throw new Error(r.error?.message || "the original could not be downloaded");
-          const sm = await smallCopy(r.data, m.storage_path!);
-          if (!sm) throw new Error("the photo could not be read");
-          const u = await supabase.from("media").update({ sm }).eq("id", m.id);
+          const copies = await webCopies(r.data, m.storage_path!);
+          if (!copies) throw new Error("the photo could not be read");
+          const u = await supabase.from("media").update({ sm: copies.sm, src: copies.src }).eq("id", m.id);
           if (u.error) throw u.error;
+          for (const [old, now] of [[m.src, copies.src], [m.sm, copies.sm]] as const) { const p = pathOf(old); if (p && old !== now) swapped.set(p, now); }
           mark(m.id, "done");
           setTimeout(() => setPv((p) => { if (p[m.id] !== "done") return p; const n = { ...p }; delete n[m.id]; return n; }), 1800);
         } catch (e) { failed++; if (!firstError) firstError = (e as Error)?.message || String(e); console.error("preview", m.id, e); mark(m.id, "failed"); }
@@ -886,9 +928,10 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
       }
     };
     await Promise.all([work(), work()]);
+    await swapLinksInSettings(swapped).catch((e) => console.error("swap links", e));
     setPvRun(null);
-    if (failed) toast.error(`${failed} of ${items.length} previews could not be made: ${firstError}`);
-    else toast.success(`Previews ready (${items.length})`);
+    if (failed) toast.error(`${failed} of ${items.length} photos could not be optimised: ${firstError}`);
+    else toast.success(`Website copies ready (${items.length})`);
     refresh();
   };
   const fileName = (m: Media, i: number) => `${(shootTitle(m) || m.album || "photo").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 70)} ${String(i + 1).padStart(3, "0")}.jpg`;
@@ -975,8 +1018,8 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
       const signed = await supabase.storage.from("portfolio").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
       if (signed.error) return "could not be saved";
       const url = signed.data.signedUrl;
-      const sm = (await smallCopy(file, path).catch(() => null)) ?? url;
-      const { error } = await supabase.from("media").insert({ sm, src: url, full_src: url, w, h, storage_path: path });
+      const copies = await webCopies(file, path).catch(() => null);
+      const { error } = await supabase.from("media").insert({ sm: copies?.sm ?? url, src: copies?.src ?? url, full_src: url, w, h, storage_path: path });
       return error ? "could not be saved" : "done";
     });
   };
@@ -1018,7 +1061,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
           </span>
         )}
         {shown.length > 0 && !progress && <button className={btn} onClick={() => download(shown)}>Download {shown.length === media.length ? "all" : "these"} ({shown.length})</button>}
-        {noSmall.length > 0 && !progress && !pvRun && picked.size === 0 && <button className={btn} onClick={() => createPreviews(noSmall)} title="Small copies make the studio and the site load faster. Originals are not changed.">Create previews ({noSmall.length})</button>}
+        {noSmall.length > 0 && !progress && !pvRun && picked.size === 0 && <button className={btn} onClick={() => createPreviews(noSmall)} title="Light WebP copies (≤2560px for pages and the viewer, ≤900px for grids) make the site much faster. Originals are not changed.">Optimise for web — WebP ({noSmall.length})</button>}
         {pvRun && (
           <span className="flex min-w-52 flex-1 items-center gap-3">
             <span className="h-1 flex-1 overflow-hidden rounded-full bg-paper/15"><span className="block h-full bg-paper transition-[width] duration-300" style={{ width: `${Math.round((pvRun.done / pvRun.total) * 100)}%` }} /></span>
@@ -1031,7 +1074,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
             <span className="meta text-muted-foreground">{picked.size} selected</span>
             <button className={btn} onClick={() => setPicked(new Set())}>Clear selection</button>
             <MoveSelect shoots={shoots} onPick={addTo} label="Add to photoshoot…" allowNew />
-            <button className={btn} disabled={!!pvRun} onClick={() => createPreviews(pickedList)} title="Make (or remake) small copies for the selected photos">Make previews</button>
+            <button className={btn} disabled={!!pvRun} onClick={() => createPreviews(pickedList)} title="Make (or remake) the light WebP copies for the selected photos">Optimise for web</button>
             <button className={btnPrimary} disabled={!!progress} onClick={() => download(pickedList)}>Download</button>
             <button className={btn} disabled={!!progress} onClick={sendToClient}>Send to client</button>
             <input className="meta w-40 rounded-full border border-border bg-transparent px-4 py-2 text-paper outline-none" list="lib-tags" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Label" maxLength={60} />

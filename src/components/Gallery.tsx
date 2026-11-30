@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { viewSrc } from "@/lib/photo-src";
 import { FRAMES, useI18n } from "@/lib/i18n";
 import type { GalleryPhoto, VideoItem } from "@/content/types";
 import type { Session } from "@/content/sessions";
@@ -19,7 +20,7 @@ export function SessionStack({ s, n }: { s: Session; n: number }) {
   const { p } = useI18n();
   const { open } = useLightbox();
   const under = s.images.slice(1, 3);
-  const items = s.images.map((p) => ({ src: p.full, w: p.w, h: p.h, alt: s.title }));
+  const items = s.images.map((p) => ({ src: viewSrc(p), w: p.w, h: p.h, alt: s.title }));
   return (
     <figure className="group">
       <button
@@ -103,7 +104,7 @@ const pairSpans: [string, string][] = [
 
 export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
   const { open } = useLightbox();
-  const items = photos.map((p) => ({ src: p.full, w: p.w, h: p.h, alt: p.project }));
+  const items = photos.map((p) => ({ src: viewSrc(p), w: p.w, h: p.h, alt: p.project }));
   const frame = (i: number, className: string, sizes: string) => (
     <Frame key={i} photo={photos[i]!} caption={photos[i]!.project} index={String(i + 1).padStart(2, "0")} className={className} sizes={sizes} eager={i < 2} onOpen={(origin) => open(items, i, undefined, { origin })} />
   );

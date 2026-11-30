@@ -134,12 +134,12 @@ const pathOf = (url: string) => {
 };
 
 /** After photos got new website copies: swap their old links inside the homepage settings too. */
-async function swapLinksInSettings(map: Map<string, string>) {
-  if (!map.size) return;
+async function swapLinksInSettings(map: Map<string, string>, resolve?: (path: string) => string | null) {
+  if (!map.size && !resolve) return;
   const { data } = await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
   if (!data) return;
   const swap = (v: unknown): unknown => {
-    if (typeof v === "string") { const p = pathOf(v); return p && map.has(p) ? map.get(p)! : v; }
+    if (typeof v === "string") { const p = pathOf(v); if (!p) return v; if (map.has(p)) return map.get(p)!; const r = resolve?.(p); return r ?? v; }
     if (Array.isArray(v)) return v.map(swap);
     if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x)]));
     return v;
@@ -152,6 +152,30 @@ async function swapLinksInSettings(map: Map<string, string>) {
     if (JSON.stringify(after) !== JSON.stringify(before)) patch[k] = after;
   }
   if (Object.keys(patch).length) await supabase.from("site_settings").update(patch as never).eq("id", 1);
+}
+
+/** "uploads/abc-sm.jpg", "uploads/abc.jpg", "wfolio/x-src.jpg" → the photo's common key ("uploads/abc", "wfolio/x"). */
+const baseKey = (path: string) => path.replace(/\.[^./]+$/, "").replace(/-(sm|src|full|web)$/, "");
+
+/**
+ * Links on the homepage (hero, About, works, spotlight) for every photo that already has website
+ * copies — also for photos optimised in an earlier run that was closed before it finished.
+ */
+function homepageSwaps(media: { src: string; sm: string; storage_path: string | null }[]) {
+  const map = new Map<string, string>();
+  const byKey = new Map<string, { src: string; sm: string }>();
+  for (const m of media) if (m.storage_path && isOptimised(m)) byKey.set(baseKey(m.storage_path), m);
+  return {
+    byKey,
+    resolve: (path: string) => {
+      if (map.has(path)) return map.get(path)!;
+      const m = byKey.get(baseKey(path));
+      if (!m) return null;
+      const small = /-sm\.[^.]+$/.test(path);
+      const now = small ? m.sm : m.src;
+      return pathOf(now) === path ? null : now;
+    },
+  };
 }
 
 /** A photo already has its light website copy. */
@@ -895,6 +919,13 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
   // One-time: small copies for photos uploaded before (their grid image was the full-size file).
   // Photos still served as their heavy original (or an old JPEG copy): make light WebP copies.
   const noSmall = media.filter((m) => m.storage_path && !isOptimised(m));
+  // Once per visit: point homepage links at website copies made earlier (e.g. a run that was closed midway).
+  const swappedOnce = useRef(false);
+  useEffect(() => {
+    if (swappedOnce.current || !media.some((m) => m.storage_path && isOptimised(m))) return;
+    swappedOnce.current = true;
+    void swapLinksInSettings(new Map(), homepageSwaps(media).resolve).catch((e) => console.error("swap links", e));
+  }, [media]);
   // Preview queue: every photo shows its own state (clock → spinner → tick), plus a bar with the count.
   const [pv, setPv] = useState<Record<string, PreviewStatus>>({});
   const [pvRun, setPvRun] = useState<{ done: number; total: number; failed: number } | null>(null);
@@ -928,7 +959,9 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
       }
     };
     await Promise.all([work(), work()]);
-    await swapLinksInSettings(swapped).catch((e) => console.error("swap links", e));
+    // Fresh list: also covers photos finished in an earlier run that was closed before the end.
+    const { data: fresh } = await supabase.from("media").select("src, sm, storage_path");
+    await swapLinksInSettings(swapped, homepageSwaps(fresh ?? []).resolve).catch((e) => console.error("swap links", e));
     setPvRun(null);
     if (failed) toast.error(`${failed} of ${items.length} photos could not be optimised: ${firstError}`);
     else toast.success(`Website copies ready (${items.length})`);

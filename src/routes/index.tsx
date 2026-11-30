@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { withLang } from "@/lib/seo";
 import { motion, useReducedMotion } from "framer-motion";
 import { createFileRoute } from "@tanstack/react-router";
@@ -211,6 +211,14 @@ function Index_Disciplines() {
   );
 }
 
+/** Framed crop from the studio (desktop and phone separately) as CSS variables; old photos fall back to their focal point. */
+function aboutFrameVars(image: HomeImage) {
+  const [px, py] = (image.pos ?? "50% 50%").split(" ").map((v) => parseFloat(v));
+  const base = { x: Number.isFinite(px) ? px! : 50, y: Number.isFinite(py) ? py! : 50, z: 1 };
+  const d = image.crop?.d ?? base, m = image.crop?.m ?? base;
+  return { "--pd": `${d.x}% ${d.y}%`, "--zd": String(d.z), "--pm": `${m.x}% ${m.y}%`, "--zm": String(m.z) } as CSSProperties;
+}
+
 function About({ image }: { image: HomeImage }) {
   const { t } = useI18n();
   const fade = useFadeIn();
@@ -225,8 +233,8 @@ function About({ image }: { image: HomeImage }) {
         alt="Portrait of Gor Arsakjan"
         loading="lazy"
         decoding="async"
-        className={`absolute inset-0 -z-10 h-full w-full max-w-none object-cover transition-opacity duration-700 ease-out ${fade.loaded ? "opacity-100" : "opacity-0"}`}
-        style={{ objectPosition: image.pos ?? "50% 50%" }}
+        className={`absolute inset-0 -z-10 h-full w-full max-w-none object-cover transition-opacity duration-700 ease-out [object-position:var(--pm)] [transform:scale(var(--zm))] [transform-origin:var(--pm)] md:[object-position:var(--pd)] md:[transform:scale(var(--zd))] md:[transform-origin:var(--pd)] ${fade.loaded ? "opacity-100" : "opacity-0"}`}
+        style={aboutFrameVars(image)}
       />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-background/95 via-background/45 to-background/50" />
       <h2 className="display text-[2.4375rem] leading-none text-paper md:text-[3.8125rem]"><span className="meta mb-2 block text-paper/55">03 —</span>{t("about.title")}</h2>

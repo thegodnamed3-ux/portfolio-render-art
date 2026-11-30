@@ -153,7 +153,9 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (
   return { whatsapp: data?.whatsapp_url?.trim() || null };
 });
 
-export type HomeImage = { src: string; w: number; h: number; pos?: string; /** ~600px copy for grids on phones. */ sm?: string; /** Hero slides only: shown just on "desktop" or "mobile" (missing = both). */ show?: "desktop" | "mobile" };
+export type HomeImage = { src: string; w: number; h: number; pos?: string; /** ~600px copy for grids on phones. */ sm?: string; /** Hero slides only: shown just on "desktop" or "mobile" (missing = both). */ show?: "desktop" | "mobile"; /** About photo: framed crop per screen (d = desktop, m = phones). */ crop?: { d?: CropFrame; m?: CropFrame } };
+/** A framed crop: x/y = object-position in %, z = zoom (1 = the largest frame that fits). */
+export type CropFrame = { x: number; y: number; z: number };
 
 /** Homepage hero slides and About portrait chosen in the studio (null = site defaults). */
 export const getHomeMedia = createServerFn({ method: "GET" }).handler(async () => {

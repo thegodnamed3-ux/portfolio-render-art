@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowUpRight, BarChart3, DatabaseBackup, Images, Inbox, Layers, LayoutTemplate, LogOut, MessageSquareQuote, Send, Settings2, type LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -32,6 +32,7 @@ import { ReviewsTab } from "@/components/admin/ReviewsTab";
 import { RequestsTab, useNewRequests } from "@/components/admin/RequestsTab";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { BackupTab } from "@/components/admin/BackupTab";
+import { CropEditor, cropStyle, frameFromPos } from "@/components/admin/CropEditor";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -1081,6 +1082,26 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
 
 const toImg = (m: Media): HomeImage => ({ src: m.src, w: m.w, h: m.h, ...(m.sm && m.sm !== m.src ? { sm: m.sm } : {}) });
 
+/** Saves a second after the last change (and never while an upload or save is running). */
+function useAutosave(dirty: boolean, busy: boolean, save: () => Promise<void>, deps: unknown[]) {
+  const ref = useRef(save);
+  ref.current = save;
+  useEffect(() => {
+    if (!dirty || busy) return;
+    const t = window.setTimeout(() => void ref.current(), 1000);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dirty, busy, ...deps]);
+}
+
+function SaveState({ dirty, busy }: { dirty: boolean; busy: boolean }) {
+  return (
+    <span className={cn("meta text-[0.65rem]", dirty || busy ? "text-paper/70" : "text-muted-foreground")}>
+      {busy ? "Saving…" : dirty ? "Saving in a moment…" : "All changes saved · live on the site"}
+    </span>
+  );
+}
+
 function HomeTab({ media, refresh }: { media: Media[]; refresh: () => void }) {
   const qc = useQueryClient();
   const q = useQuery({
@@ -1146,25 +1167,27 @@ function HomeTab({ media, refresh }: { media: Media[]; refresh: () => void }) {
     if (!files?.length) return;
     setBusy(true);
     uploadFiles(target === "about" ? [files[0]!] : [...files])
-      .then((rows) => { const imgs = rows.map(toImg); if (target === "about") { setAbout(imgs[0]!); setSel("about"); } else { setSlides([...list, ...imgs]); setSel(list.length); } refresh(); toast.success("Uploaded — remember to save"); })
+      .then((rows) => { const imgs = rows.map(toImg); if (target === "about") { setAbout(imgs[0]!); setSel("about"); } else { setSlides([...list, ...imgs]); setSel(list.length); } refresh(); toast.success("Uploaded"); })
       .catch((e) => toast.error(e.message)).finally(() => setBusy(false));
   };
   const save = async () => {
     if (!list.length) { toast.error("Add at least one hero photo"); return; }
+    const sentSlides = slides, sentAbout = about;
     setBusy(true);
     const { error } = await supabase.from("site_settings").upsert({ id: 1, hero_slides: list as never, about_image: portrait as never, updated_at: new Date().toISOString() });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Homepage published");
-    setSlides(null); setAbout(null);
-    qc.invalidateQueries({ queryKey: ["admin", "home"] });
+    // Show the saved state at once; keep anything changed while the save was on its way.
+    qc.setQueryData(["admin", "home"], { hero_slides: list, about_image: portrait });
+    setSlides((cur) => (cur === sentSlides ? null : cur));
+    setAbout((cur) => (cur === sentAbout ? null : cur));
   };
+  useAutosave(dirty, busy, save, [slides, about]);
 
   return (
     <div className="space-y-10">
       <div className="flex flex-wrap items-center gap-3">
-        <button className={btnPrimary} disabled={!dirty || busy} onClick={save}>{busy ? "Saving…" : "Save & publish"}</button>
-        {dirty && <button className={btn} onClick={() => { setSlides(null); setAbout(null); }}>Discard changes</button>}
+        <SaveState dirty={dirty} busy={busy} />
         <Link to="/" target="_blank" className={btn}>Open homepage</Link>
         {!homeDone && <button className={btn} disabled={!!wf || busy} onClick={loadFromWfolio}>{wf ? (wf.total ? `Loading from Wfolio ${wf.done} / ${wf.total}…` : "Looking at Wfolio…") : "Load homepage from Wfolio"}</button>}
       </div>
@@ -1219,7 +1242,7 @@ function HomeTab({ media, refresh }: { media: Media[]; refresh: () => void }) {
         <h2 className="display mb-4 text-3xl text-paper">About section photo</h2>
         <div className="flex flex-wrap items-end gap-3">
           <button type="button" onClick={() => setSel("about")} className={cn("w-28 overflow-hidden rounded-lg ring-2", sel === "about" ? "ring-paper" : "ring-transparent")}>
-            <img src={portrait.src} alt="About" className="aspect-[4/5] w-full object-cover" style={{ objectPosition: portrait.pos }} />
+            <img src={portrait.src} alt="About" className="aspect-[4/5] w-full object-cover" style={cropStyle(portrait.crop?.m ?? frameFromPos(portrait.pos))} />
           </button>
           <label className={cn(btn, "cursor-pointer", busy && "opacity-50")}>Upload new<input type="file" accept="image/*" className="hidden" disabled={busy} onChange={(e) => { upload(e.target.files, "about"); e.target.value = ""; }} /></label>
           <button className={btn} onClick={() => setPicker("about")}>Choose from library</button>
@@ -1228,9 +1251,18 @@ function HomeTab({ media, refresh }: { media: Media[]; refresh: () => void }) {
 
       {current && (
         <section>
-          <h2 className="meta mb-2 text-muted-foreground">Focal point — {sel === "about" ? "About photo" : `slide ${(sel as number) + 1}`}</h2>
-          <p className="mb-4 text-sm text-muted-foreground">Tap the subject in the photo. Previews show phone and desktop crops.</p>
-          <FocalEditor img={current} onPick={setPos} about={sel === "about"} />
+          <h2 className="meta mb-2 text-muted-foreground">{sel === "about" ? "Frame — About photo" : `Focal point — slide ${(sel as number) + 1}`}</h2>
+          {sel === "about" ? (
+            <>
+              <p className="mb-4 text-sm text-muted-foreground">Drag the frame to choose what the About section shows; the corner or the slider changes its size. Desktop and Phone have separate frames.</p>
+              <CropEditor img={portrait} onChange={(crop) => setAbout({ ...portrait, crop })} />
+            </>
+          ) : (
+            <>
+              <p className="mb-4 text-sm text-muted-foreground">Tap the subject in the photo. Previews show phone and desktop crops.</p>
+              <FocalEditor img={current} onPick={setPos} about={false} />
+            </>
+          )}
         </section>
       )}
 
@@ -1286,27 +1318,27 @@ function SpotlightEditor({ media, refresh }: { media: Media[]; refresh: () => vo
     if (!files?.length) return;
     setBusy(true);
     uploadFiles([...files])
-      .then((rows) => { setItems([...list, ...rows.map(toImg)]); setSel(list.length); refresh(); toast.success("Uploaded — remember to save"); })
+      .then((rows) => { setItems([...list, ...rows.map(toImg)]); setSel(list.length); refresh(); toast.success("Uploaded"); })
       .catch((e) => toast.error(e.message)).finally(() => setBusy(false));
   };
   const setCaption = (caption: string) => setItems(list.map((w, i) => (i === sel ? { ...w, caption } : w)));
   const save = async () => {
+    const sent = items;
     setBusy(true);
     const { error } = await supabase.from("site_settings").update({ featured_spotlight: (list.length ? list : null) as never, updated_at: new Date().toISOString() }).eq("id", 1);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success(list.length ? "Spotlight published" : "Spotlight removed from the site");
-    setItems(null);
-    qc.invalidateQueries({ queryKey: ["admin", "spotlight"] });
+    qc.setQueryData(["admin", "spotlight"], { missing: false, list });
+    setItems((cur) => (cur === sent ? null : cur));
   };
+  useAutosave(dirty, busy, save, [items]);
 
   return (
     <section className="space-y-6 border-t border-border pt-10">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="display text-3xl text-paper">Selected works — spotlight</h2>
         <span className="meta text-muted-foreground">{list.length} photos · drag to reorder · shown above the grid</span>
-        <button className={btnPrimary} disabled={!dirty || busy} onClick={save}>{busy ? "Saving…" : "Save & publish"}</button>
-        {dirty && <button className={btn} onClick={() => setItems(null)}>Discard changes</button>}
+        <SaveState dirty={dirty} busy={busy} />
       </div>
       <p className="text-xs text-muted-foreground">Desktop: one large photo with thumbnails and arrows beside it. Phones: the same photos as a sideways strip. Leave empty to hide it.</p>
 
@@ -1399,12 +1431,13 @@ function WorkEditor({ media, refresh }: { media: Media[]; refresh: () => void })
     if (!files?.length) return;
     setBusy(true);
     uploadFiles([...files])
-      .then((rows) => { setItems([...list, ...rows.map(toImg)]); setSel(list.length); refresh(); toast.success("Uploaded — remember to save"); })
+      .then((rows) => { setItems([...list, ...rows.map(toImg)]); setSel(list.length); refresh(); toast.success("Uploaded"); })
       .catch((e) => toast.error(e.message)).finally(() => setBusy(false));
   };
   const setCaption = (caption: string) => setItems(list.map((w, i) => (i === sel ? { ...w, caption } : w)));
   const save = async () => {
     // Saving an empty list removes the grid from the homepage.
+    const sent = { items, cols, colsM };
     setBusy(true);
     const { error } = await supabase.from("site_settings").upsert({ id: 1, featured_work: list as never, featured_columns: columns, updated_at: new Date().toISOString() });
     if (error) { setBusy(false); toast.error(error.message); return; }
@@ -1413,18 +1446,19 @@ function WorkEditor({ media, refresh }: { media: Media[]; refresh: () => void })
       if (e2) toast.error("Phone size needs a database update first (0021_featured_columns_mobile).");
     }
     setBusy(false);
-    toast.success(list.length ? "Selected works published" : "Selected works removed from the homepage");
-    setItems(null); setCols(null); setColsM(null);
-    qc.invalidateQueries({ queryKey: ["admin", "work"] });
+    qc.setQueryData(["admin", "work"], (old: Record<string, unknown> | null | undefined) => ({ ...(old ?? {}), featured_work: list, featured_columns: columns, ...(colsM !== null ? { featured_columns_mobile: columnsM } : {}) }));
+    setItems((cur) => (cur === sent.items ? null : cur));
+    setCols((cur) => (cur === sent.cols ? null : cur));
+    setColsM((cur) => (cur === sent.colsM ? null : cur));
   };
+  useAutosave(dirty, busy, save, [items, cols, colsM]);
 
   return (
     <section className="space-y-6 border-t border-border pt-10">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="display text-3xl text-paper">Selected works</h2>
         <span className="meta text-muted-foreground">{list.length} photos · drag to reorder</span>
-        <button className={btnPrimary} disabled={!dirty || busy} onClick={save}>{busy ? "Saving…" : "Save & publish"}</button>
-        {dirty && <button className={btn} onClick={() => { setItems(null); setCols(null); setColsM(null); }}>Discard changes</button>}
+        <SaveState dirty={dirty} busy={busy} />
       </div>
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>

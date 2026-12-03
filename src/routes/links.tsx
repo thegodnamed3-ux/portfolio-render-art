@@ -19,10 +19,10 @@ export const Route = createFileRoute("/links")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: "Gor Aršakjan — links" },
-      { name: "description", content: "Gor Aršakjan — portfolio, real estate photography and contact links in Tallinn, Estonia." },
-      { property: "og:title", content: "Gor Aršakjan — links" },
-      { property: "og:description", content: "Gor Aršakjan — portfolio, real estate photography and contact links in Tallinn, Estonia." },
+      { title: "Gor Arsakjan — links" },
+      { name: "description", content: "Gor Arsakjan — portfolio, real estate photography and contact links in Tallinn, Estonia." },
+      { property: "og:title", content: "Gor Arsakjan — links" },
+      { property: "og:description", content: "Gor Arsakjan — portfolio, real estate photography and contact links in Tallinn, Estonia." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://www.thegodnamed.ee/links" },
       { name: "twitter:card", content: "summary_large_image" },

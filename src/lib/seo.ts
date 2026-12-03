@@ -10,10 +10,10 @@ const T: Record<string, [et: string, ru: string]> = {
   "Photography, film & visual storytelling, made in Tallinn.": ["Fotograafia, video ja visuaalne lugude jutustamine. Tehtud Tallinnas.", "Фотография, видео и визуальные истории. Сделано в Таллине."],
   "Photographer in Tallinn": ["Fotograaf Tallinnas", "Фотограф в Таллине"],
   "portraits, couples & commercial | thegodnamed": ["portreed, paarid ja reklaam | thegodnamed", "портреты, пары и реклама | thegodnamed"],
-  "Gor Aršakjan": ["Gor Aršakjan", "Гор Аршакян"],
+  "Gor Arsakjan": ["Gor Aršakjan", "Гор Аршакян"],
   "photographer and videographer in Tallinn. Portraits, couples, commercial, automotive and real estate shoots across Estonia.": ["fotograaf ja videograaf Tallinnas. Portreed, paarid, reklaam, autod ja kinnisvara üle Eesti.", "фотограф и видеограф в Таллине. Портреты, пары, реклама, авто и недвижимость по всей Эстонии."],
   "Privacy policy": ["Privaatsuspoliitika", "Политика конфиденциальности"],
-  "How thegodnamed (Gor Aršakjan, Tallinn) handles personal data.": ["Kuidas thegodnamed (Gor Aršakjan, Tallinn) isikuandmeid käsitleb.", "Как thegodnamed (Гор Аршакян, Таллин) обращается с персональными данными."],
+  "How thegodnamed (Gor Arsakjan, Tallinn) handles personal data.": ["Kuidas thegodnamed (Gor Aršakjan, Tallinn) isikuandmeid käsitleb.", "Как thegodnamed (Гор Аршакян, Таллин) обращается с персональными данными."],
   "Archive": ["Arhiiv", "Архив"],
   "Not found": ["Lehte ei leitud", "Страница не найдена"],
 };

@@ -32,7 +32,7 @@ export const getLang = createServerFn({ method: "GET" }).handler(async (): Promi
 type Entry = Record<Lang, string>;
 const D = {
   // Standalone link-in-bio page
-  "links.name": { en: "Gor Aršakjan.", et: "Gor Aršakjan.", ru: "Gor Aršakjan." },
+  "links.name": { en: "Gor Arsakjan.", et: "Gor Aršakjan.", ru: "Гор Аршакян." },
   "links.portfolio": { en: "Portfolio", et: "Portfoolio", ru: "Портфолио" },
   "links.selected": { en: "selected work", et: "valitud tööd", ru: "избранные работы" },
   "links.realEstate": { en: "Real estate", et: "Kinnisvara", ru: "Недвижимость" },

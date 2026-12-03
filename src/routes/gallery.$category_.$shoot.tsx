@@ -22,7 +22,7 @@ export const Route = createFileRoute("/gallery/$category_/$shoot")({
     const c = d ? getCategory(d.slug) : undefined;
     const title = d ? `${d.shoot.title} — thegodnamed` : "thegodnamed";
     const where = [d?.shoot.location, d?.shoot.year].filter(Boolean).join(", ");
-    const desc = d ? `${d.shoot.title}${c ? ` — ${c.title.toLowerCase()}` : ""} photoshoot by Gor Aršakjan${where ? `, ${where}` : " in Tallinn, Estonia"}. ${d.shoot.photos.length} frames.` : "";
+    const desc = d ? `${d.shoot.title}${c ? ` — ${c.title.toLowerCase()}` : ""} photoshoot by Gor Arsakjan${where ? `, ${where}` : " in Tallinn, Estonia"}. ${d.shoot.photos.length} frames.` : "";
     const head = withLang(ctx, { meta: [{ title }, { property: "og:title", content: title }, ...(desc ? [{ name: "description", content: desc }, { property: "og:description", content: desc }] : [])] }, d?.shoot.cover ? { image: d.shoot.cover } : {});
     // Breadcrumb trail for search results: Home › Archive · category › shoot.
     const crumbs = d && c ? {

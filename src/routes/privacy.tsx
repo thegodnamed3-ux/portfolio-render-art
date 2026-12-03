@@ -8,7 +8,7 @@ export const Route = createFileRoute("/privacy")({
   head: (ctx) => withLang(ctx, {
     meta: [
       { title: "Privacy policy — thegodnamed" },
-      { name: "description", content: "How thegodnamed (Gor Arsakjan, Tallinn) handles personal data." },
+      { name: "description", content: "How thegodnamed (Gor Aršakjan, Tallinn) handles personal data." },
     ],
     }),
   component: PrivacyPage,
@@ -31,7 +31,7 @@ const DOCS: Record<Lang, Doc> = {
     updated: "Last updated 18 October 2026",
     back: "← Back",
     sections: [
-      { title: "Who I am", body: [<>This website belongs to Gor Arsakjan (“thegodnamed”), a photographer and filmmaker based in Tallinn, Estonia. I am the controller of the personal data described here. You can reach me any time through {tg}{tg && wa && " or "}{wa}.</>] },
+      { title: "Who I am", body: [<>This website belongs to Gor Aršakjan (“thegodnamed”), a photographer and filmmaker based in Tallinn, Estonia. I am the controller of the personal data described here. You can reach me any time through {tg}{tg && wa && " or "}{wa}.</>] },
       {
         title: "What I collect and why",
         body: [
@@ -55,7 +55,7 @@ const DOCS: Record<Lang, Doc> = {
     updated: "Viimati uuendatud 18. oktoobril 2026",
     back: "← Tagasi",
     sections: [
-      { title: "Kes ma olen", body: [<>See veebileht kuulub Gor Arsakjanile („thegodnamed“), Tallinnas tegutsevale fotograafile ja filmitegijale. Olen siin kirjeldatud isikuandmete vastutav töötleja. Minuga saab igal ajal ühendust {tg}{tg && wa && " või "}{wa} kaudu.</>] },
+      { title: "Kes ma olen", body: [<>See veebileht kuulub Gor Aršakjanile („thegodnamed“), Tallinnas tegutsevale fotograafile ja filmitegijale. Olen siin kirjeldatud isikuandmete vastutav töötleja. Minuga saab igal ajal ühendust {tg}{tg && wa && " või "}{wa} kaudu.</>] },
       {
         title: "Milliseid andmeid kogun ja miks",
         body: [

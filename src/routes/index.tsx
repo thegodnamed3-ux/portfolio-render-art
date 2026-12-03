@@ -27,9 +27,9 @@ export const Route = createFileRoute("/")({
   head: (ctx) => { const loaderData = ctx.loaderData; return withLang(ctx, {
     meta: [
       { title: "Photographer in Tallinn — portraits, couples & commercial | thegodnamed" },
-      { name: "description", content: "Gor Arsakjan — photographer and videographer in Tallinn. Portraits, couples, commercial, automotive and real estate shoots across Estonia." },
+      { name: "description", content: "Gor Aršakjan — photographer and videographer in Tallinn. Portraits, couples, commercial, automotive and real estate shoots across Estonia." },
       { property: "og:title", content: "Photographer in Tallinn — portraits, couples & commercial | thegodnamed" },
-      { property: "og:description", content: "Gor Arsakjan — photographer and videographer in Tallinn. Portraits, couples, commercial, automotive and real estate shoots across Estonia." },
+      { property: "og:description", content: "Gor Aršakjan — photographer and videographer in Tallinn. Portraits, couples, commercial, automotive and real estate shoots across Estonia." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:image", content: loaderData?.hero?.[0]?.src ?? photos[10]!.src },
@@ -59,7 +59,7 @@ function businessSchema(image: string, reviews: PublicReview[]) {
     "@type": "ProfessionalService",
     "@id": "https://www.thegodnamed.ee/#business",
     name: "thegodnamed",
-    alternateName: "Gor Arsakjan Photography",
+    alternateName: "Gor Aršakjan Photography",
     description: "Photographer and videographer in Tallinn: portraits, couples, commercial, automotive, video and real estate.",
     url: "https://www.thegodnamed.ee/",
     image,
@@ -67,7 +67,7 @@ function businessSchema(image: string, reviews: PublicReview[]) {
     priceRange: "€€",
     address: { "@type": "PostalAddress", addressLocality: "Tallinn", addressCountry: "EE" },
     areaServed: { "@type": "Country", name: "Estonia" },
-    founder: { "@type": "Person", name: "Gor Arsakjan", jobTitle: "Photographer" },
+    founder: { "@type": "Person", name: "Gor Aršakjan", jobTitle: "Photographer" },
     knowsLanguage: ["en", "et", "ru"],
     sameAs: [contact.instagram, contact.behance, contact.telegram].filter(Boolean),
     ...(rated.length
@@ -230,7 +230,7 @@ function About({ image }: { image: HomeImage }) {
         onError={fade.onError}
         data-fade=""
         src={image.src}
-        alt="Portrait of Gor Arsakjan"
+        alt="Portrait of Gor Aršakjan"
         loading="lazy"
         decoding="async"
         className={`absolute inset-0 -z-10 h-full w-full max-w-none object-cover transition-opacity duration-700 ease-out [object-position:var(--pm)] [transform:scale(var(--zm))] [transform-origin:var(--pm)] md:[object-position:var(--pd)] md:[transform:scale(var(--zd))] md:[transform-origin:var(--pd)] ${fade.loaded ? "opacity-100" : "opacity-0"}`}
@@ -240,7 +240,7 @@ function About({ image }: { image: HomeImage }) {
       <h2 className="display text-[2.4375rem] leading-none text-paper md:text-[3.8125rem]"><span className="meta mb-2 block text-paper/55">03 —</span>{t("about.title")}</h2>
       <div className="grid gap-8 md:grid-cols-[1fr_minmax(0,34rem)] md:items-end md:gap-16">
         <div>
-          <p className="display text-[1.9375rem] text-paper md:text-[3.0625rem]">Gor Arsakjan.</p>
+          <p className="display text-[1.9375rem] text-paper md:text-[3.0625rem]">Gor Aršakjan.</p>
           <p className="meta mt-5 text-paper/75">{t("about.role")}</p>
         </div>
         <div className="max-w-md space-y-4 md:max-w-[34rem] text-base leading-relaxed text-paper/85 md:text-[1.0625rem]">

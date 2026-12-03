@@ -32,6 +32,7 @@ import { ReviewsTab } from "@/components/admin/ReviewsTab";
 import { RequestsTab, useNewRequests } from "@/components/admin/RequestsTab";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { BackupTab } from "@/components/admin/BackupTab";
+import { WfolioLogoPanel } from "@/components/admin/WfolioLogoPanel";
 import { CropEditor, cropStyle, frameFromPos } from "@/components/admin/CropEditor";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -374,7 +375,7 @@ function Studio() {
         </header>
 
         {tab === "settings" ? (
-          <div className="space-y-10"><WhatsAppSetting /><BackupPanel shoots={shoots} links={links} media={media} /></div>
+          <div className="space-y-10"><WhatsAppSetting /><WfolioLogoPanel /><BackupPanel shoots={shoots} links={links} media={media} /></div>
         ) : tab === "backup" ? (
           <BackupTab />
         ) : tab === "analytics" ? (

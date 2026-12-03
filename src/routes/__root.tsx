@@ -127,7 +127,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){var d=document.documentElement;if(/^\\/(admin|auth|g\\/|c\\/)/.test(location.pathname)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{if(sessionStorage.getItem('tgn-intro'))return;sessionStorage.setItem('tgn-intro','1')}catch(e){}d.setAttribute('data-splash','on');var t0=Date.now(),gone=false;function out(){if(gone)return;gone=true;d.setAttribute('data-splash','out');setTimeout(function(){d.removeAttribute('data-splash')},800)}function ready(){setTimeout(out,Math.max(0,1500-(Date.now()-t0)))}if(document.readyState==='complete')ready();else addEventListener('load',ready);setTimeout(out,3000)})()",
+              "(function(){var d=document.documentElement;if(/^\\/(admin|auth|g\\/|c\\/)/.test(location.pathname)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{if(sessionStorage.getItem('tgn-intro'))return;sessionStorage.setItem('tgn-intro','1')}catch(e){}d.setAttribute('data-splash','on');var t0=Date.now(),gone=false;function out(){if(gone)return;gone=true;d.setAttribute('data-splash','out');setTimeout(function(){d.removeAttribute('data-splash')},1100)}function ready(){setTimeout(out,Math.max(0,2900-(Date.now()-t0)))}if(document.readyState==='complete')ready();else addEventListener('load',ready);setTimeout(out,4500)})()",
           }}
         />
       </head>

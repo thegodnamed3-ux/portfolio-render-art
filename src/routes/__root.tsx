@@ -109,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang={(useRouterState({ select: (st) => (st.matches[0]?.loaderData as { lang?: string } | undefined)?.lang }) ?? "en")}>
+    <html suppressHydrationWarning lang={(useRouterState({ select: (st) => (st.matches[0]?.loaderData as { lang?: string } | undefined)?.lang }) ?? "en")}>
       <head>
         <HeadContent />
         {/* Without scripts, photos that wait to fade in must still show. */}
@@ -122,8 +122,17 @@ function RootShell({ children }: { children: ReactNode }) {
               "setTimeout(function(){if(document.documentElement.dataset.hydrated)return;document.querySelectorAll('[style*=\"opacity\"],[data-fade]').forEach(function(e){e.style.opacity='1';e.style.transform='none';e.style.filter='none'})},3000)",
           }}
         />
+        {/* Intro: once per visit, the logo comes into focus while the site loads (see #splash in styles.css).
+            Runs before the first paint; skipped for the studio, client pages and reduced motion. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var d=document.documentElement;if(/^\\/(admin|auth|g\\/|c\\/)/.test(location.pathname)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{if(sessionStorage.getItem('tgn-intro'))return;sessionStorage.setItem('tgn-intro','1')}catch(e){}d.setAttribute('data-splash','on');var t0=Date.now(),gone=false;function out(){if(gone)return;gone=true;d.setAttribute('data-splash','out');setTimeout(function(){d.removeAttribute('data-splash')},800)}function ready(){setTimeout(out,Math.max(0,1500-(Date.now()-t0)))}if(document.readyState==='complete')ready();else addEventListener('load',ready);setTimeout(out,3000)})()",
+          }}
+        />
       </head>
       <body>
+        <div id="splash" aria-hidden="true"><img src="/brand/splash-logo.webp" alt="" width={1400} height={315} fetchPriority="high" decoding="async" /></div>
         {children}
         <Scripts />
       </body>

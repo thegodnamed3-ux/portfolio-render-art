@@ -51,7 +51,8 @@ export function withLang(ctx: Ctx, head: Head, opts: { categorySlug?: string; ca
     if (img && !meta.some((m) => m["property"] === "og:image")) meta.push({ property: "og:image", content: img }, { name: "twitter:image", content: img });
   }
   const links = origin ? [
-    ...(["en", "et", "ru"] as const).map((l) => ({ rel: "alternate", hrefLang: l, href: `${origin}${path}?lang=${l}` })),
+    // English lives at the plain address (also the canonical one), the others at ?lang=.
+    ...(["en", "et", "ru"] as const).map((l) => ({ rel: "alternate", hrefLang: l, href: `${origin}${path}${l === "en" ? "" : `?lang=${l}`}` })),
     { rel: "alternate", hrefLang: "x-default", href: `${origin}${path}` },
     { rel: "canonical", href: `${origin}${path}${lang === "en" ? "" : `?lang=${lang}`}` },
   ] : [];

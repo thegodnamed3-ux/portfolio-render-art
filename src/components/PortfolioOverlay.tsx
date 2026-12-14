@@ -6,6 +6,7 @@ import { internalCategories } from "@/content/categories";
 import type { Session } from "@/content/sessions";
 import type { VideoItem } from "@/content/types";
 import { getPublishedSessions } from "@/lib/portfolio.functions";
+import { usePhotoAlt } from "@/lib/alt";
 import { Viewer } from "./Lightbox";
 import { FRAMES, useCategoryTitle, useI18n } from "@/lib/i18n";
 
@@ -249,6 +250,7 @@ function Cover({ i, title, meta, onSelect, children }: { i: number; title: strin
 
 /** Straight stack preview: depth via translation only, never rotation. */
 function StackPreview({ s, eager, demo }: { s: Session; eager: boolean; demo: boolean }) {
+  const alt = usePhotoAlt()(s.category, s.title);
   const under = s.images.slice(1, 3);
   return (
     <div className="pb-[12px] pr-[12px]">
@@ -264,7 +266,7 @@ function StackPreview({ s, eager, demo }: { s: Session; eager: boolean; demo: bo
           transition={{ duration: 0.8, ease: "easeOut", times: [0, 0.45, 1] }}
         >
         <div className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal shadow-[0_18px_40px_-18px_oklch(0_0_0/0.9)] transition-transform duration-500 group-hover:-translate-x-1 group-hover:-translate-y-1">
-          <img src={s.cover.src} srcSet={`${s.cover.sm} 600w, ${s.cover.src} 1240w`} sizes="(min-width: 768px) 30vw, 90vw" alt={s.title} loading={eager ? "eager" : "lazy"} className="h-full w-full object-cover" />
+          <img src={s.cover.src} srcSet={`${s.cover.sm} 600w, ${s.cover.src} 1240w`} sizes="(min-width: 768px) 30vw, 90vw" alt={alt} loading={eager ? "eager" : "lazy"} className="h-full w-full object-cover" />
         </div>
         </motion.div>
       </div>

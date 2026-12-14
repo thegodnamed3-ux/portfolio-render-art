@@ -5,6 +5,7 @@ import { useFadeIn } from "@/components/Frame";
 import { LongArrow } from "@/components/LongArrow";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { usePhotoAlt } from "@/lib/alt";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -25,6 +26,7 @@ export function Spotlight({ items, force }: { items: WorkItem[]; force?: "deskto
 }
 
 function Desk({ items, className }: { items: WorkItem[]; className: string }) {
+  const photoAlt = usePhotoAlt();
   const { t } = useI18n();
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
@@ -60,7 +62,7 @@ function Desk({ items, className }: { items: WorkItem[]; className: string }) {
           <motion.img
             key={cur.src + i}
             src={cur.src}
-            alt={cur.caption ?? "Photograph"}
+            alt={photoAlt(null, cur.caption)}
             loading="lazy"
             decoding="async"
             className="absolute inset-0 h-full w-full object-contain"
@@ -133,6 +135,7 @@ function Strip({ items, className, boxed = false }: { items: WorkItem[]; classNa
 
 function StripFrame({ it, k, n, boxed = false }: { it: WorkItem; k: number; n: number; boxed?: boolean }) {
   const fade = useFadeIn();
+  const photoAlt = usePhotoAlt();
   return (
     <figure className="shrink-0 snap-center">
       <div className={cn("overflow-hidden bg-charcoal", boxed ? "h-[400px] max-w-[290px]" : "h-[58svh] max-w-[86vw]")} style={{ aspectRatio: `${it.w} / ${it.h}` }}>
@@ -144,7 +147,7 @@ function StripFrame({ it, k, n, boxed = false }: { it: WorkItem; k: number; n: n
           src={it.src}
           srcSet={it.sm ? `${it.sm} 600w, ${it.src} 1240w` : undefined}
           sizes="86vw"
-          alt={it.caption ?? "Photograph"}
+          alt={photoAlt(null, it.caption)}
           loading={k < 2 ? "eager" : "lazy"}
           decoding="async"
           className={cn("h-full w-full object-cover transition-opacity duration-500", fade.loaded ? "opacity-100" : "opacity-0")}

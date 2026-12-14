@@ -2,6 +2,7 @@ import { useCallback, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion, type MotionStyle } from "framer-motion";
 import { originOf, type ViewerOrigin } from "@/components/Lightbox";
 import { cn } from "@/lib/utils";
+import { usePhotoAlt } from "@/lib/alt";
 
 export type FramePhoto = { src: string; w: number; h: number; sm?: string; pos?: string };
 
@@ -35,6 +36,7 @@ export function useFadeIn() {
 /** Photograph at its native aspect ratio with small editorial caption. */
 export function Frame({ photo, index, caption, className, eager, sizes, onOpen, static: isStatic, hover, reveal, style }: Props) {
   const fade = useFadeIn();
+  const photoAlt = usePhotoAlt();
   const reduce = useReducedMotion();
   const zoom = hover ?? !isStatic;
   const ease = [0.16, 0.8, 0.1, 1] as const;
@@ -53,7 +55,7 @@ export function Frame({ photo, index, caption, className, eager, sizes, onOpen, 
         src={photo.src}
         srcSet={photo.sm ? `${photo.sm} 600w, ${photo.src} 1240w` : undefined}
         sizes={photo.sm ? (sizes ?? "(min-width: 768px) 50vw, 100vw") : undefined}
-        alt={caption ?? "Portrait photograph"}
+        alt={photoAlt(null, caption)}
         width={photo.w}
         height={photo.h}
         loading={eager ? "eager" : "lazy"}

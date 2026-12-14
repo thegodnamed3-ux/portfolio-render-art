@@ -27,7 +27,7 @@ export function GlassPage({ cover, header, children }: { cover: string | null; h
   );
 }
 
-function useImg(ph: { sm: string; src: string }, sizes: string, eager: boolean, zoom = true) {
+function useImg(ph: { sm: string; src: string }, sizes: string, eager: boolean, zoom = true, alt = "") {
   const fade = useFadeIn();
   return (
     <img
@@ -38,7 +38,7 @@ function useImg(ph: { sm: string; src: string }, sizes: string, eager: boolean, 
       src={ph.sm}
       srcSet={`${ph.sm} 600w, ${ph.src} 1240w`}
       sizes={sizes}
-      alt=""
+      alt={alt}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       className={cn(
@@ -51,9 +51,9 @@ function useImg(ph: { sm: string; src: string }, sizes: string, eager: boolean, 
 }
 
 /** One photo in a masonry column; opens the viewer from where it sits. */
-export function PhotoTile({ ph, i, label, onOpen }: { ph: Omit<GalleryPhoto, "project">; i: number; label: string; onOpen: (el: Element) => void }) {
+export function PhotoTile({ ph, i, label, onOpen, alt }: { ph: Omit<GalleryPhoto, "project">; i: number; label: string; onOpen: (el: Element) => void; alt?: string }) {
   const reduce = useReducedMotion();
-  const img = useImg(ph, "(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw", i < 8);
+  const img = useImg(ph, "(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw", i < 8, true, alt);
   return (
     <motion.button
       type="button"
@@ -71,9 +71,9 @@ export function PhotoTile({ ph, i, label, onOpen }: { ph: Omit<GalleryPhoto, "pr
 }
 
 /** A shoot, folded: its cover, title and frame count. */
-export function ShootCard({ cover, title, meta, i, children }: { cover: { sm: string; src: string }; title: string; meta: string; i: number; children: (inner: ReactNode) => ReactNode }) {
+export function ShootCard({ cover, title, meta, i, children, alt }: { cover: { sm: string; src: string }; title: string; meta: string; i: number; children: (inner: ReactNode) => ReactNode; alt?: string }) {
   const reduce = useReducedMotion();
-  const img = useImg(cover, "(min-width: 1280px) 16vw, (min-width: 768px) 20vw, 33vw", i < 9);
+  const img = useImg(cover, "(min-width: 1280px) 16vw, (min-width: 768px) 20vw, 33vw", i < 9, true, alt);
   const inner = (
     <>
       <span className="block aspect-[4/5] overflow-hidden rounded-[10px] bg-charcoal md:rounded-[12px]">{img}</span>

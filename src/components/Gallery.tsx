@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { viewSrc } from "@/lib/photo-src";
 import { FRAMES, useI18n } from "@/lib/i18n";
+import { usePhotoAlt } from "@/lib/alt";
 import type { GalleryPhoto, VideoItem } from "@/content/types";
 import type { Session } from "@/content/sessions";
 import { Frame } from "./Frame";
@@ -20,7 +21,8 @@ export function SessionStack({ s, n }: { s: Session; n: number }) {
   const { p } = useI18n();
   const { open } = useLightbox();
   const under = s.images.slice(1, 3);
-  const items = s.images.map((p) => ({ src: viewSrc(p), w: p.w, h: p.h, alt: s.title }));
+  const alt = usePhotoAlt()(s.category, s.title);
+  const items = s.images.map((p) => ({ src: viewSrc(p), w: p.w, h: p.h, alt }));
   return (
     <figure className="group">
       <button
@@ -45,7 +47,7 @@ export function SessionStack({ s, n }: { s: Session; n: number }) {
               src={s.cover.src}
               srcSet={`${s.cover.sm} 600w, ${s.cover.src} 1240w`}
               sizes="(min-width: 768px) 40vw, 90vw"
-              alt={s.title}
+              alt={alt}
               width={s.cover.w}
               height={s.cover.h}
               loading={n < 2 ? "eager" : "lazy"}

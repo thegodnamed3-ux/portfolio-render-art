@@ -6,6 +6,7 @@ import { CollapseIcon, GlassPage, PhotoTile } from "@/components/ArchiveParts";
 import { originOf, useLightbox } from "@/components/Lightbox";
 import { getCategory } from "@/content/categories";
 import { getPublishedShoot } from "@/lib/portfolio.functions";
+import { usePhotoAlt } from "@/lib/alt";
 import { FRAMES, useCategoryTitle, useI18n } from "@/lib/i18n";
 
 /** One shoot from the Archive, unfolded on its own full-screen glass page. */
@@ -46,7 +47,9 @@ function Shoot() {
   const { t, p } = useI18n();
   const navigate = useNavigate();
   const { open } = useLightbox();
-  const items = shoot.photos.map((ph) => ({ src: viewSrc(ph), w: ph.w, h: ph.h, alt: shoot.title }));
+  const photoAlt = usePhotoAlt();
+  const alt = photoAlt(slug, shoot.title);
+  const items = shoot.photos.map((ph) => ({ src: viewSrc(ph), w: ph.w, h: ph.h, alt }));
   const n = shoot.photos.length;
 
   useEffect(() => {
@@ -77,7 +80,7 @@ function Shoot() {
       <section className="px-4 pb-16 pt-4 md:px-8 md:pt-8">
         <div className="columns-2 gap-2 md:columns-3 md:gap-3 xl:columns-4">
           {shoot.photos.map((ph, i) => (
-            <PhotoTile key={`${ph.src}-${i}`} ph={ph} i={i} label={t("ar.open")} onOpen={(el) => open(items, i, shoot.title, { origin: originOf(el) })} />
+            <PhotoTile key={`${ph.src}-${i}`} ph={ph} i={i} label={t("ar.open")} alt={i === 0 ? alt : `${alt} (${i + 1})`} onOpen={(el) => open(items, i, shoot.title, { origin: originOf(el) })} />
           ))}
         </div>
       </section>

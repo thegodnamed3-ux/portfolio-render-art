@@ -5,6 +5,7 @@ import { VideoGallery } from "@/components/Gallery";
 import { CollapseIcon, GlassPage, ShootCard } from "@/components/ArchiveParts";
 import { getCategory, internalCategories } from "@/content/categories";
 import { getArchiveShoots } from "@/lib/portfolio.functions";
+import { usePhotoAlt } from "@/lib/alt";
 import { FRAMES, useCategoryTitle, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +30,7 @@ function Archive() {
   const c = getCategory(slug)!;
   const title = useCategoryTitle();
   const { t, p } = useI18n();
+  const photoAlt = usePhotoAlt();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -77,7 +79,7 @@ function Archive() {
         ) : shoots.length ? (
           <ul className="grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 md:grid-cols-5 md:gap-x-4 md:gap-y-8 xl:grid-cols-6">
             {shoots.map((s, k) => (
-              <ShootCard key={s.id} cover={s.cover} title={s.title} meta={`${String(s.count).padStart(2, "0")} ${p(s.count, FRAMES)}`} i={k}>
+              <ShootCard key={s.id} alt={photoAlt(slug, s.title)} cover={s.cover} title={s.title} meta={`${String(s.count).padStart(2, "0")} ${p(s.count, FRAMES)}`} i={k}>
                 {(inner) => (
                   <Link to="/gallery/$category/$shoot" params={{ category: slug, shoot: s.id }} className="block">
                     {inner}

@@ -20,7 +20,11 @@ export const Route = createFileRoute("/api/sitemap")({
           // An archive page changes whenever one of its shoots does.
           paths.forEach((x) => { const cat = x.p.startsWith("gallery/") && x.p.split("/").length === 2 ? x.p.split("/")[1]! : null; const m = cat ? latest.get(cat) : undefined; if (m) x.mod = m; });
         } catch { /* main pages only */ }
-        const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((x) => `<url><loc>${origin}/${x.p}</loc>${x.mod ? `<lastmod>${x.mod.slice(0, 10)}</lastmod>` : ""}</url>`).join("")}</urlset>`;
+        // Every page is listed in English and Estonian, each pointing at its translations (hreflang), so Google can show the Estonian page to searches in Estonia.
+        const loc = (p: string, l: string) => `${origin}/${p}${l === "en" ? "" : `${p.includes("?") ? "&" : "?"}lang=${l}`}`;
+        const alts = (p: string) => ["en", "et", "ru"].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${loc(p, l)}"/>`).join("") + `<xhtml:link rel="alternate" hreflang="x-default" href="${loc(p, "en")}"/>`;
+        const urls = paths.flatMap((x) => ["en", "et"].map((l) => `<url><loc>${loc(x.p, l)}</loc>${x.mod ? `<lastmod>${x.mod.slice(0, 10)}</lastmod>` : ""}${alts(x.p)}</url>`));
+        const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls.join("")}</urlset>`;
         return new Response(body, { headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600" } });
       },
     },

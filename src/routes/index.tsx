@@ -100,7 +100,8 @@ function Hero({ slides }: { slides: HomeImage[] }) {
         <div className="flex items-end justify-between gap-4">
           <h1 className="display text-[clamp(3.5rem,15vw,8rem)] leading-[0.92] text-paper">
             {/* Each line rises out of its own mask, like a title card. */}
-            <span className="line-mask">
+            {/* The first line sits a little higher than the mask alone would put it, for more air between the lines. */}
+            <span className="line-mask" style={{ marginBottom: "-0.02em" }}>
               <span className="line-up" style={{ animationDelay: "0.2s" }}>{t("hero.l1")}</span>
             </span>
             <span className="line-mask">

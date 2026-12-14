@@ -98,7 +98,7 @@ function Hero({ slides }: { slides: HomeImage[] }) {
       <div className="absolute inset-x-0 bottom-0 h-4/5 bg-gradient-to-t from-background via-background/60 to-transparent md:h-3/4 md:via-background/50" />
       <div className="pointer-events-none relative flex min-h-[100svh] flex-col justify-end px-5 pb-5 md:px-10 md:pb-8">
         <div className="flex items-end justify-between gap-4">
-          <h1 className="display text-[clamp(2.875rem,12vw,6.5rem)] leading-[0.92] text-paper">
+          <h1 className="display text-[clamp(2.5rem,10vw,5.25rem)] leading-[0.92] text-paper">
             {/* Each line rises out of its own mask, like a title card. */}
             {/* The first line sits a little higher than the mask alone would put it, for more air between the lines. */}
             <span className="line-mask" style={{ marginBottom: "-0.02em" }}>

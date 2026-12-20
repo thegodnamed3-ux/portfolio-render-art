@@ -23,6 +23,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
+import { filesFromDrop, filesFromInput, pickFolder, type FolderFile } from "@/lib/folder-upload";
 import { DeliveriesTab, createDeliveryFromFiles } from "@/components/admin/DeliveriesTab";
 import { ZipWriter } from "@/lib/zip";
 import { makeWebCopy } from "@/lib/thumbs";
@@ -903,11 +904,20 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
   const allTags = useMemo(() => [...new Set(media.flatMap((m) => m.tags ?? []))].sort((a, b) => a.localeCompare(b)), [media]);
   const shootTitle = (m: Media) => (linked.get(m.id) ?? []).map((id) => shootById.get(id)?.title ?? "").filter(Boolean)[0];
   const q = query.trim().toLowerCase();
+  // Folders = the photos' album name (set when a folder is uploaded, or by "Move to folder").
+  const folders = useMemo(() => {
+    const map = new Map<string, Media[]>();
+    for (const m of media) if (m.album) map.set(m.album, [...(map.get(m.album) ?? []), m]);
+    return [...map].map(([name, items]) => ({ name, items })).sort((a, b) => (b.items[0]?.created_at ?? "").localeCompare(a.items[0]?.created_at ?? "") || a.name.localeCompare(b.name));
+  }, [media]);
+  const inFolder = filter.startsWith("folder:") ? filter.slice(7) : null;
+  const [folderName, setFolderName] = useState("");
 
   const shown = media.filter((m) => {
     const ids = linked.get(m.id) ?? [];
     if (q && !`${m.album ?? ""} ${(m.tags ?? []).join(" ")} ${ids.map((id) => shootById.get(id)?.title ?? "").join(" ")}`.toLowerCase().includes(q)) return false;
     if (filter.startsWith("tag:")) return (m.tags ?? []).includes(filter.slice(4));
+    if (inFolder !== null) return m.album === inFolder;
     if (filter === "all") return true;
     if (filter === "unassigned") return ids.length === 0;
     if (filter.startsWith("cat:")) return ids.some((id) => shootById.get(id)?.category === filter.slice(4)) || (ids.length === 0 && m.origin_category === filter.slice(4));
@@ -976,7 +986,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
     return res.blob();
   };
   const save = (blob: Blob, name: string) => { const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60_000); };
-  const download = async (items: Media[]) => {
+  const download = async (items: Media[], zipName?: string) => {
     if (!items.length) return;
     try {
       if (items.length === 1) { save(await original(items[0]!), fileName(items[0]!, 0)); return; }
@@ -984,7 +994,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
       const zip = new ZipWriter(async (c) => { parts.push(c as BlobPart); });
       for (let i = 0; i < items.length; i++) { setProgress(`Preparing ${i + 1} / ${items.length}…`); await zip.add(fileName(items[i]!, i), new Uint8Array(await (await original(items[i]!)).arrayBuffer())); }
       await zip.finish();
-      save(new Blob(parts, { type: "application/zip" }), `thegodnamed (${items.length}).zip`);
+      save(new Blob(parts, { type: "application/zip" }), `${(zipName ?? "thegodnamed").replace(/[\\/:*?"<>|]+/g, " ").trim() || "thegodnamed"} (${items.length}).zip`);
       toast.success(`${items.length} photos downloaded`);
     } catch (e) { toast.error((e as Error).message); } finally { setProgress(null); }
   };
@@ -1008,6 +1018,17 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
       if (r.failed) toast.error(`${r.failed} photo(s) could not be added`);
       setPicked(new Set());
     } catch (e) { toast.error((e as Error).message); } finally { setProgress(null); }
+  };
+
+  const moveToFolder = (name: string | null, items: Media[]) => act(async () => {
+    const r = await supabase.from("media").update({ album: name }).in("id", items.map((m) => m.id));
+    if (r.error) throw r.error;
+    setFolderName("");
+  }, name ? `Moved to “${name}”` : "Taken out of the folder");
+  const renameFolder = (from: string) => {
+    const to = window.prompt("Folder name", from)?.replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!to || to === from) return;
+    void act(async () => { const r = await supabase.from("media").update({ album: to }).eq("album", from); if (r.error) throw r.error; setFilter(`folder:${to}`); }, `Renamed to “${to}”`);
   };
 
   const act = async (fn: () => Promise<unknown>, ok: string) => {
@@ -1041,9 +1062,14 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
 
   // Background queue: keeps uploading on other tabs, live progress here and in the dock.
   useEffect(() => onUploadsFinished(() => { refresh(); }), [refresh]);
-  const upload = (files: FileList | null) => {
-    if (!files?.length) return;
-    enqueueUploads([...files], async (file, progress) => {
+  const upload = (input: FileList | FolderFile[] | null) => {
+    const list: FolderFile[] = !input ? [] : Array.isArray(input) ? input : [...input].map((file) => ({ file, folder: null }));
+    if (!list.length) return;
+    // Loose photos dropped while a folder is open go into that folder.
+    const folderOf = new Map(list.map((x) => [x.file, x.folder ?? inFolder]));
+    const named = list.find((x) => x.folder)?.folder;
+    if (named && !inFolder) setFilter(`folder:${named}`);
+    enqueueUploads(list.map((x) => x.file), async (file, progress) => {
       if (!file.type.startsWith("image/")) return "not an image";
       const { w, h } = await readSize(file);
       const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
@@ -1053,7 +1079,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
       if (signed.error) return "could not be saved";
       const url = signed.data.signedUrl;
       const copies = await webCopies(file, path).catch(() => null);
-      const { error } = await supabase.from("media").insert({ sm: copies?.sm ?? url, src: copies?.src ?? url, full_src: url, w, h, storage_path: path });
+      const { error } = await supabase.from("media").insert({ sm: copies?.sm ?? url, src: copies?.src ?? url, full_src: url, w, h, storage_path: path, album: folderOf.get(file) ?? null });
       return error ? "could not be saved" : "done";
     });
   };
@@ -1071,6 +1097,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
         <select className="meta rounded-full border border-border bg-background px-4 py-2 text-paper" value={filter} onChange={(e) => { setFilter(e.target.value); setPicked(new Set()); }} aria-label="Filter">
           <option value="unassigned">Unassigned photos</option>
           <option value="all">All photos</option>
+          {folders.length > 0 && <optgroup label="Folders">{folders.map((f) => <option key={f.name} value={`folder:${f.name}`}>{f.name} ({f.items.length})</option>)}</optgroup>}
           {allTags.length > 0 && <optgroup label="Labels">{allTags.map((t) => <option key={t} value={`tag:${t}`}>{t}</option>)}</optgroup>}
           <optgroup label="Category">{photoCats.map((c) => <option key={c.slug} value={`cat:${c.slug}`}>{c.title}</option>)}</optgroup>
           {photoCats.map((c) => (
@@ -1087,14 +1114,18 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
           + Upload
           <input type="file" accept="image/*" multiple className="hidden" disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
         </label>
-        <span className="meta text-muted-foreground">{progress ?? `${shown.length} photos · drag photos here to upload`}</span>
+        <label className={cn(btn, "cursor-pointer", busy && "opacity-50")} title="Pick a folder on your computer: its photos upload into a folder of the same name">
+          + Upload folder
+          <input type="file" multiple className="hidden" disabled={busy} {...pickFolder} onChange={(e) => { upload(filesFromInput(e.target.files)); e.target.value = ""; }} />
+        </label>
+        <span className="meta text-muted-foreground">{progress ?? `${shown.length} photos · drag photos or folders here to upload`}</span>
         {uploads.length > 0 && (
           <span className="flex min-w-52 flex-1 items-center gap-3">
             <span className="h-1 flex-1 overflow-hidden rounded-full bg-paper/15"><span className="block h-full bg-paper transition-[width] duration-300" style={{ width: `${upPct}%` }} /></span>
             <span className="meta text-paper/80">{upRunning.length ? `Uploading ${uploads.length - upRunning.length} / ${uploads.length} · ${upPct}%` : `Uploaded ${uploads.filter((i) => i.status === "done").length} / ${uploads.length}`}</span>
           </span>
         )}
-        {shown.length > 0 && !progress && <button className={btn} onClick={() => download(shown)}>Download {shown.length === media.length ? "all" : "these"} ({shown.length})</button>}
+        {shown.length > 0 && !progress && <button className={btn} onClick={() => download(shown, inFolder ?? undefined)}>{inFolder !== null ? "Download folder" : `Download ${shown.length === media.length ? "all" : "these"}`} ({shown.length})</button>}
         {noSmall.length > 0 && !progress && !pvRun && picked.size === 0 && <button className={btn} onClick={() => createPreviews(noSmall)} title="Light WebP copies (≤2560px for pages and the viewer, ≤900px for grids) make the site much faster. Originals are not changed.">Optimise for web — WebP ({noSmall.length})</button>}
         {pvRun && (
           <span className="flex min-w-52 flex-1 items-center gap-3">
@@ -1108,6 +1139,10 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
             <span className="meta text-muted-foreground">{picked.size} selected</span>
             <button className={btn} onClick={() => setPicked(new Set())}>Clear selection</button>
             <MoveSelect shoots={shoots} onPick={addTo} label="Add to photoshoot…" allowNew />
+            <input className="meta w-40 rounded-full border border-border bg-transparent px-4 py-2 text-paper outline-none" list="lib-folders" value={folderName} onChange={(e) => setFolderName(e.target.value)} placeholder="Folder" maxLength={80} />
+            <datalist id="lib-folders">{folders.map((f) => <option key={f.name} value={f.name} />)}</datalist>
+            <button className={btn} disabled={!folderName.trim() || busy} onClick={() => moveToFolder(folderName.trim(), pickedList)}>Move to folder</button>
+            {pickedList.some((m) => m.album) && <button className={btn} disabled={busy} onClick={() => moveToFolder(null, pickedList)}>Out of folder</button>}
             <button className={btn} disabled={!!pvRun} onClick={() => createPreviews(pickedList)} title="Make (or remake) the light WebP copies for the selected photos">Optimise for web</button>
             <button className={btnPrimary} disabled={!!progress} onClick={() => download(pickedList)}>Download</button>
             <button className={btn} disabled={!!progress} onClick={sendToClient}>Send to client</button>
@@ -1124,9 +1159,35 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
         className={cn("relative min-h-40 rounded-2xl outline-2 outline-offset-4 transition", dropping ? "outline-dashed outline-paper/70 bg-paper/5" : "outline-transparent")}
         onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDropping(true); } }}
         onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropping(false); }}
-        onDrop={(e) => { e.preventDefault(); setDropping(false); upload(e.dataTransfer.files); }}
+        onDrop={(e) => { e.preventDefault(); setDropping(false); void filesFromDrop(e.dataTransfer).then(upload); }}
       >
-      {dropping && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-2xl bg-viewer/70 text-sm text-paper">Drop photos to upload</div>}
+      {dropping && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-2xl bg-viewer/70 text-sm text-paper">Drop photos or folders to upload</div>}
+      {inFolder !== null ? (
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <button className={btn} onClick={() => { setFilter("all"); setPicked(new Set()); }}>← All folders</button>
+          <span className="text-lg text-paper">📁 {inFolder}</span>
+          <span className="meta text-muted-foreground">{shown.length} photos</span>
+          <button className={btn} onClick={() => renameFolder(inFolder)}>Rename</button>
+        </div>
+      ) : folders.length > 0 && (
+        <div className="mb-5">
+          <p className="meta mb-2 text-muted-foreground">Folders</p>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6 xl:grid-cols-9">
+            {folders.map((f) => (
+              <div key={f.name} className="group relative">
+                <button type="button" onClick={() => { setFilter(`folder:${f.name}`); setPicked(new Set()); }} className="block w-full text-left" title={`Open “${f.name}”`}>
+                  <span className="relative block aspect-square overflow-hidden rounded-lg bg-charcoal">
+                    <img src={f.items[0]!.sm} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover opacity-80 transition group-hover:opacity-100" />
+                    <span className="meta absolute bottom-1 right-1 rounded-full bg-viewer/75 px-1.5 text-[0.55rem] text-paper">{f.items.length}</span>
+                  </span>
+                  <span className="meta mt-1 block truncate text-paper/85">📁 {f.name}</span>
+                </button>
+                <button type="button" disabled={!!progress} onClick={() => download(f.items, f.name)} title="Download folder" aria-label={`Download ${f.name}`} className="meta absolute right-1 top-1 rounded-full bg-viewer/75 px-2 py-0.5 text-[0.6rem] text-paper opacity-100 md:opacity-0 md:group-hover:opacity-100">↓</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {shown.length === 0 && <p className="text-sm text-muted-foreground">Nothing here — drag photos from your computer onto this area, or press Upload.</p>}
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6 xl:grid-cols-9">
         {shown.map((m) => {

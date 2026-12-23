@@ -5,7 +5,8 @@ const clean = (name: string) => name.replace(/\s+/g, " ").trim().slice(0, 80) ||
 
 /** From an <input webkitdirectory>: every file knows its path inside the chosen folder. */
 export function filesFromInput(list: FileList | null): FolderFile[] {
-  return Array.from(list ?? []).map((file) => {
+  // Folders also hold hidden files (.DS_Store) and non-photos: keep the photos.
+  return Array.from(list ?? []).filter((f) => !f.name.startsWith(".") && (f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|tiff?|avif)$/i.test(f.name))).map((file) => {
     const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath || "";
     return { file, folder: rel.includes("/") ? clean(rel.split("/")[0]!) : null };
   });
@@ -16,7 +17,7 @@ type Entry = { isFile: boolean; isDirectory: boolean; name: string; file?: (ok: 
 async function walk(entry: Entry, folder: string | null, out: FolderFile[]) {
   if (entry.isFile && entry.file) {
     const file = await new Promise<File>((ok, err) => entry.file!(ok, err));
-    if (!file.name.startsWith(".")) out.push({ file, folder });
+    if (!file.name.startsWith(".") && (file.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|tiff?|avif)$/i.test(file.name))) out.push({ file, folder });
   } else if (entry.isDirectory && entry.createReader) {
     const reader = entry.createReader();
     // readEntries hands out at most ~100 entries per call: keep asking until it returns none.

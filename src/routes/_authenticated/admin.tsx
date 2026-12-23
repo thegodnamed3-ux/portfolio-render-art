@@ -687,10 +687,12 @@ function ShootEditor({ shoot, shoots, links, byId, refresh, onClose, onSelect }:
     if (i !== j) saveOrder(arrayMove(ids, i, j));
   };
 
-  const upload = (files: FileList | null) => {
-    if (!files?.length) return;
+  const upload = (input: FileList | null) => {
+    // A picked folder can also hold hidden and non-photo files: keep the photos.
+    const files = [...(input ?? [])].filter((f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|tiff?|avif)$/i.test(f.name));
+    if (!files.length) return;
     act(async () => {
-      const rows = await uploadFiles([...files]);
+      const rows = await uploadFiles(files);
       check(await supabase.from("photoshoot_images").insert(rows.map((m, i) => ({ photoshoot_id: shoot.id, media_id: m.id, position: ordered.length + i }))));
     }, `${files.length} photo${files.length > 1 ? "s" : ""} added`);
   };
@@ -765,6 +767,10 @@ function ShootEditor({ shoot, shoots, links, byId, refresh, onClose, onSelect }:
         <label className={cn(btnPrimary, "cursor-pointer")}>
           + Upload photos
           <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
+        </label>
+        <label className={cn(btn, "cursor-pointer")} title="Pick a whole folder from your computer">
+          + Upload folder
+          <input type="file" multiple className="hidden" {...pickFolder} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
         </label>
         {ordered.length > 0 && (
           <button className={btn} onClick={() => setPicked(picked.size === ordered.length ? new Set() : new Set(ordered.map((m) => m.id)))}>

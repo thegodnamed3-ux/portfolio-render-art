@@ -12,6 +12,11 @@ import {
 import { cn } from "@/lib/utils";
 import { ClientPicker, ClientsManager, clientLabel, fillTemplate, toTemplate, useClients, useTemplates, type Client } from "@/components/admin/ClientsPanel";
 import { BRAND_DEFAULT, bakeBrand, brandedPathFor, brandedPreviewFor, placeLogo, type Brand, type Corner } from "@/lib/brand";
+import { pickFolder } from "@/lib/folder-upload";
+
+/** Photos only: picking a folder also brings along hidden and non-photo files. */
+const onlyImages = (list: FileList | File[] | null) => [...(list ?? [])].filter((f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|tiff?|avif)$/i.test(f.name));
+
 
 type DeliveryRow = {
   id: string; token: string; title: string; client_name: string | null; message: string | null; client_email?: string | null;
@@ -302,8 +307,9 @@ function DeliveryEditor({ d, refresh, onClose }: { d: DeliveryRow; refresh: () =
     catch { toast.error("Could not copy — select the link and copy it manually"); }
   };
 
-  const onFiles = async (list: FileList | null) => {
-    if (!list?.length) return;
+  const onFiles = async (input: FileList | File[] | null) => {
+    const list = onlyImages(input);
+    if (!list.length) return;
     const queue = [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     const start = rows.length ? Math.max(...rows.map((f) => f.position)) + 1 : 0;
     setUpload({ done: 0, total: queue.length });
@@ -422,6 +428,10 @@ function DeliveryEditor({ d, refresh, onClose }: { d: DeliveryRow; refresh: () =
         <label className={cn(btnPrimary, "cursor-pointer", upload && "pointer-events-none opacity-60")}>
           {upload ? `Uploading ${upload.done} / ${upload.total}…` : "+ Upload photos"}
           <input type="file" accept="image/*" multiple className="hidden" disabled={!!upload} onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} />
+        </label>
+        <label className={cn(btn, "cursor-pointer", upload && "pointer-events-none opacity-60")} title="Pick a whole folder from your computer">
+          + Upload folder
+          <input type="file" multiple className="hidden" disabled={!!upload} {...pickFolder} onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} />
         </label>
         <span className="meta text-muted-foreground">{rows.length} photos{total ? ` · ${formatSize(total)}` : ""}</span>
         {rows.length > 0 && (

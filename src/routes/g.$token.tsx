@@ -88,7 +88,8 @@ async function downloadAll(d: Delivery, onProgress: (done: number) => void) {
       if (!f.download) continue;
       const res = await fetch(f.download);
       if (!res.ok) throw new Error(`Could not download ${f.name}`);
-      await zip.add(f.name, new Uint8Array(await res.arrayBuffer()));
+      // Photos uploaded in a folder go into the same folder inside the ZIP.
+      await zip.add(f.folder ? `${f.folder.split(" / ").map((p) => p.replace(/[\\/:*?"<>|]+/g, " ").trim() || "_").join("/")}/${f.name}` : f.name, new Uint8Array(await res.arrayBuffer()), undefined, !!f.folder);
       onProgress(i + 1);
     }
     await zip.finish();
@@ -407,8 +408,17 @@ function Gallery({ d, access }: { d: Delivery; access: AccessKey }) {
         ) : (
           // Row height = one landscape (3:2) cell; portraits span two rows, so two
           // landscapes stack in the space of one portrait. Dense flow fills the holes.
-          <div style={{ containerType: "inline-size" }}>
-            <ul
+          // Photos uploaded in folders are shown under the folder's name, in the same order as the viewer.
+          <div className="space-y-8">
+            {(() => {
+              const groups: { folder: string | null; items: { f: DeliveryFile; i: number }[] }[] = [];
+              shown.forEach((f, i) => { const k = f.folder ?? null; let g = groups.find((x) => x.folder === k); if (!g) { g = { folder: k, items: [] }; groups.push(g); } g.items.push({ f, i }); });
+              const titled = groups.some((g) => g.folder !== null);
+              return groups.map((g) => (
+                <div key={g.folder ?? ""}>
+                  {titled && <p className="meta mb-3 text-paper/80">{g.folder ?? "—"} <span className="text-paper/45">· {g.items.length}</span></p>}
+                  <div style={{ containerType: "inline-size" }}>
+<ul
               className="grid grid-flow-row-dense [--cols:4] [--gap:0.25rem] sm:[--gap:0.375rem] md:[--cols:6] lg:[--cols:8]"
               style={{
                 gridTemplateColumns: "repeat(var(--cols), minmax(0, 1fr))",
@@ -416,7 +426,7 @@ function Gallery({ d, access }: { d: Delivery; access: AccessKey }) {
                 gap: "var(--gap)",
               }}
             >
-              {shown.map((f, i) => (
+              {g.items.map(({ f, i }) => (
                 <Tile
                   key={f.id}
                   f={f}
@@ -428,6 +438,10 @@ function Gallery({ d, access }: { d: Delivery; access: AccessKey }) {
                 />
               ))}
             </ul>
+                  </div>
+                </div>
+              ));
+            })()}
           </div>
         )}
       </section>

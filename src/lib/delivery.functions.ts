@@ -4,6 +4,8 @@ export const DELIVERY_BUCKET = "client-deliveries";
 
 export type DeliveryFile = {
   id: string;
+  /** Folder the photo was uploaded in ("Wedding / Ceremony"); null when uploaded loose. */
+  folder?: string | null;
   name: string;
   size: number;
   w: number;
@@ -99,6 +101,9 @@ export const getDelivery = createServerFn({ method: "POST" })
     const lpBy = new Map((lpSigned?.data ?? []).filter((s) => s.signedUrl && !s.error).map((s) => [s.path, s.signedUrl]));
     const pvBy = new Map((pv.data ?? []).map((s) => [s.path, s.signedUrl]));
 
+    // Folders (column from the "delivery_folders" migration): read on their own so the page works without it.
+    const folderRows = (await supabaseAdmin.from("client_delivery_files").select("id, folder" as never).eq("delivery_id", d.id)) as unknown as { data: { id: string; folder: string | null }[] | null };
+    const folderBy = new Map((folderRows.data ?? []).map((r) => [r.id, r.folder]));
     const out: DeliveryFile[] = [];
     for (const f of files) {
       const download = wm ? null : (dlBy.get(fileOf(f)) ?? null);
@@ -106,7 +111,7 @@ export const getDelivery = createServerFn({ method: "POST" })
       const preview = (lp && lpBy.get(lp)) || pvBy.get(previewOf(f)) || download;
       if (!preview || (!wm && !download)) continue;
       out.push({
-        id: f.id, name: f.file_name, size: Number(f.size) || 0, w: f.w ?? 3, h: f.h ?? 2, preview, download,
+        id: f.id, folder: folderBy.get(f.id) ?? null, name: f.file_name, size: Number(f.size) || 0, w: f.w ?? 3, h: f.h ?? 2, preview, download,
         overlay: wm && !f.preview_wm_path,
         favorite: !!f.favorite, note: f.client_note,
       });

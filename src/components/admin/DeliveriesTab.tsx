@@ -15,6 +15,14 @@ import { BRAND_DEFAULT, bakeBrand, brandedPathFor, brandedPreviewFor, placeLogo,
 import { pickFolder } from "@/lib/folder-upload";
 
 /** Photos only: picking a folder also brings along hidden and non-photo files. */
+/** The folder a file was picked from ("Wedding" or "Wedding / Ceremony"), empty for loose photos. */
+/** Photos grouped by folder, folders in upload order, loose photos last. */
+function byFolder<T extends { folder?: string | null }>(items: T[]) {
+  const groups = new Map<string | null, T[]>();
+  for (const f of items) { const k = f.folder ?? null; groups.set(k, [...(groups.get(k) ?? []), f]); }
+  return [...groups].map(([folder, items]) => ({ folder, items })).sort((a, b) => Number(a.folder === null) - Number(b.folder === null));
+}
+const folderOfFile = (f: File) => { const rel = (f as File & { webkitRelativePath?: string }).webkitRelativePath || ""; const parts = rel.split("/").slice(0, -1).filter(Boolean); return parts.length ? parts.join(" / ").slice(0, 120) : null; };
 const onlyImages = (list: FileList | File[] | null) => [...(list ?? [])].filter((f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|tiff?|avif)$/i.test(f.name));
 
 
@@ -310,9 +318,10 @@ function DeliveryEditor({ d, refresh, onClose }: { d: DeliveryRow; refresh: () =
   const onFiles = async (input: FileList | File[] | null) => {
     const list = onlyImages(input);
     if (!list.length) return;
-    const queue = [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const queue = [...list].sort((a, b) => (folderOfFile(a) ?? "").localeCompare(folderOfFile(b) ?? "", undefined, { numeric: true }) || a.name.localeCompare(b.name, undefined, { numeric: true }));
     const start = rows.length ? Math.max(...rows.map((f) => f.position)) + 1 : 0;
     setUpload({ done: 0, total: queue.length });
+    let folderWarned = false;
     const failed: string[] = [];
     // Custom watermark on: new photos get their copy with the logo straight away.
     const brand = d.brand?.on ? d.brand : null;
@@ -340,11 +349,18 @@ function DeliveryEditor({ d, refresh, onClose }: { d: DeliveryRow; refresh: () =
             const r = await bucket().upload(p, wm, { contentType: "image/jpeg", cacheControl: "86400" });
             if (!r.error) previewWm = p;
           }
-          const ins = await supabase.from("client_delivery_files").insert({
+          const row = {
             delivery_id: d.id, storage_path: original, preview_path: preview, file_name: file.name,
             ...(previewWm ? { preview_wm_path: previewWm } : {}),
             size: file.size, w, h, position: start + i,
-          }).select("id").single();
+          };
+          const dir = folderOfFile(file);
+          let ins = await supabase.from("client_delivery_files").insert((dir ? { ...row, folder: dir } : row) as never).select("id").single();
+          // Before the folders migration: keep the photo, just without its folder.
+          if (ins.error && dir && /folder/i.test(ins.error.message)) {
+            if (!folderWarned) { folderWarned = true; toast.error("Folders need the database update “delivery_folders” — apply it in Lovable first. Photos are uploaded without folders."); }
+            ins = await supabase.from("client_delivery_files").insert(row).select("id").single();
+          }
           if (ins.error) throw ins.error;
           if (brand && logo && ins.data) await bakeFile({ id: ins.data.id, storage_path: original, preview_path: preview }, brand, logo, file).catch((e) => console.error("brand", file.name, e));
         } catch (e) {
@@ -476,8 +492,20 @@ function DeliveryEditor({ d, refresh, onClose }: { d: DeliveryRow; refresh: () =
       {files.isLoading ? (
         <p className="meta mt-6 text-muted-foreground">Loading…</p>
       ) : (
-        <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7">
-          {(onlyFavs ? favs : rows).map((f) => {
+        <div className="mt-6 space-y-8">
+        {byFolder(onlyFavs ? favs : rows).map((g) => (
+        <section key={g.folder ?? ""}>
+          {g.folder !== null || byFolder(rows).length > 1 ? (
+            <div className="mb-3 flex flex-wrap items-center gap-3">
+              <span className="text-paper">📁 {g.folder ?? "Without folder"}</span>
+              <span className="meta text-muted-foreground">{g.items.length} photos</span>
+              <button className={btn} onClick={() => setPicked((p) => { const all = g.items.every((f) => p.has(f.id)); const n = new Set(p); g.items.forEach((f) => (all ? n.delete(f.id) : n.add(f.id))); return n; })}>
+                {g.items.every((f) => picked.has(f.id)) ? "Clear" : "Select folder"}
+              </button>
+            </div>
+          ) : null}
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7">
+          {g.items.map((f) => {
             const on = picked.has(f.id);
             const src = files.data?.thumbs.get(f.id);
             return (
@@ -497,6 +525,9 @@ function DeliveryEditor({ d, refresh, onClose }: { d: DeliveryRow; refresh: () =
               </button>
             );
           })}
+        </div>
+        </section>
+        ))}
         </div>
       )}
 

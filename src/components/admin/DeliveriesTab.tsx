@@ -379,6 +379,19 @@ function DeliveryEditor({ d, refresh, onClose }: { d: DeliveryRow; refresh: () =
 
   const pathsOf = (fs: FileRow[]) => fs.flatMap((f) => [f.storage_path, ...(f.preview_path ? [f.preview_path] : []), ...(f.preview_wm_path ? [f.preview_wm_path] : []), ...(f.branded_path ? [f.branded_path] : [])]);
 
+  const [folderName, setFolderName] = useState("");
+  const folderNames = [...new Set(rows.map((f) => (f as { folder?: string | null }).folder).filter((x): x is string => !!x))];
+  /** Puts the selected photos into a folder (or takes them out with null). */
+  const moveToFolder = (name: string | null) => act(async () => {
+    const r = await supabase.from("client_delivery_files").update({ folder: name } as never).in("id", [...picked]);
+    if (r.error) throw new Error(/folder/i.test(r.error.message) ? "Folders need the database update “delivery_folders” — apply it in Lovable first." : r.error.message);
+    setPicked(new Set()); setFolderName("");
+  }, name ? `Moved to “${name}”` : "Taken out of the folder");
+  const renameFolder = (from: string) => {
+    const to = window.prompt("Folder name", from)?.replace(/\s+/g, " ").trim().slice(0, 120);
+    if (!to || to === from) return;
+    void act(async () => { check(await supabase.from("client_delivery_files").update({ folder: to } as never).eq("delivery_id", d.id).eq("folder" as never, from as never)); }, `Renamed to “${to}”`);
+  };
   const removePicked = () => act(async () => {
     const sel = rows.filter((f) => picked.has(f.id));
     const paths = pathsOf(sel);
@@ -465,6 +478,14 @@ function DeliveryEditor({ d, refresh, onClose }: { d: DeliveryRow; refresh: () =
           }}>Use for link preview</button>
         )}
         {picked.size > 0 && (
+          <>
+            <input className="meta w-44 rounded-full border border-border bg-transparent px-4 py-2 text-paper outline-none" list="dl-folders" value={folderName} onChange={(e) => setFolderName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && folderName.trim()) void moveToFolder(folderName.trim()); }} placeholder="Folder name" maxLength={120} />
+            <datalist id="dl-folders">{folderNames.map((n) => <option key={n} value={n} />)}</datalist>
+            <button className={btn} disabled={busy || !folderName.trim()} onClick={() => moveToFolder(folderName.trim())}>Move to folder</button>
+            {rows.some((f) => picked.has(f.id) && (f as { folder?: string | null }).folder) && <button className={btn} disabled={busy} onClick={() => moveToFolder(null)}>Out of folder</button>}
+          </>
+        )}
+        {picked.size > 0 && (
           <button className={cn(btn, "text-destructive hover:border-destructive")} disabled={busy} onClick={removePicked}>
             Remove {picked.size}
           </button>
@@ -502,6 +523,7 @@ function DeliveryEditor({ d, refresh, onClose }: { d: DeliveryRow; refresh: () =
               <button className={btn} onClick={() => setPicked((p) => { const all = g.items.every((f) => p.has(f.id)); const n = new Set(p); g.items.forEach((f) => (all ? n.delete(f.id) : n.add(f.id))); return n; })}>
                 {g.items.every((f) => picked.has(f.id)) ? "Clear" : "Select folder"}
               </button>
+              {g.folder !== null && <button className={btn} disabled={busy} onClick={() => renameFolder(g.folder!)}>Rename</button>}
             </div>
           ) : null}
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7">

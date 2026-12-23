@@ -74,7 +74,7 @@ function LinksPage() {
   return (
     <main className="bio-page mx-auto min-h-svh w-full max-w-[480px] bg-background px-5 pb-10 pt-[22px] text-paper">
       <header className="flex items-center justify-between gap-4">
-        <Link to="/" className="wordmark link-u">thegodnamed</Link>
+        <Link to="/" className="wordmark link-u">Gor Arsakjan</Link>
         <span className="meta">{t("footer.city")}</span>
       </header>
       <h1 className="bio-heading display mt-11 text-center not-italic">{t("links.name")}</h1>
@@ -83,7 +83,7 @@ function LinksPage() {
       </div>
       <nav aria-label={t("links.portfolio")} className="mt-[34px]">
         <div className="border-t border-paper/14">
-          <Link to="/" className="bio-row"><RowContent title={t("links.portfolio")} description={<><span className="wordmark bio-inline-wordmark">thegodnamed</span>.ee — {t("links.selected")}</>} /></Link>
+          <Link to="/" className="bio-row"><RowContent title={t("links.portfolio")} description={<>thegodnamed.ee — {t("links.selected")}</>} /></Link>
           <a href={bioRealEstate} target="_blank" rel="noopener noreferrer" className="bio-row"><RowContent title={t("links.realEstate")} description={<>HŌRA Studios — {t("links.property")}</>} /></a>
         </div>
         <h2 className="meta pb-3 pt-7 text-muted-foreground">{t("nav.contact")}</h2>
@@ -94,7 +94,7 @@ function LinksPage() {
         </div>
       </nav>
       <footer className="meta mt-9 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-muted-foreground">
-        <span>© {new Date().getFullYear()} <span className="wordmark bio-inline-wordmark">thegodnamed</span></span>
+        <span>© {new Date().getFullYear()} <span className="wordmark bio-inline-wordmark">Gor Arsakjan</span></span>
         <span>Beyond the obvious.</span>
       </footer>
       <div ref={cursor} aria-hidden="true" hidden className="bio-cursor" />

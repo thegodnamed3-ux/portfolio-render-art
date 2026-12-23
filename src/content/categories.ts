@@ -14,7 +14,7 @@ export type Category = {
 const cat = (slug: string, title: string, photos: GalleryPhoto[], v: VideoItem[] = []): Category => ({
   slug,
   title,
-  description: `${title === "Video" ? "Video work" : `${title} photography`} by thegodnamed, Tallinn.`,
+  description: `${title === "Video" ? "Video work" : `${title} photography`} by Gor Arsakjan, Tallinn.`,
   photos,
   videos: v,
 });

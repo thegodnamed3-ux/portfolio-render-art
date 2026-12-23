@@ -8,10 +8,10 @@ import { defaultHero } from "@/content/home";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — thegodnamed" },
-      { name: "description", content: "Private sign-in for the thegodnamed portfolio studio." },
-      { property: "og:title", content: "Sign in — thegodnamed" },
-      { property: "og:description", content: "Private sign-in for the thegodnamed portfolio studio." },
+      { title: "Sign in — Gor Arsakjan" },
+      { name: "description", content: "Private sign-in for the Gor Arsakjan portfolio studio." },
+      { property: "og:title", content: "Sign in — Gor Arsakjan" },
+      { property: "og:description", content: "Private sign-in for the Gor Arsakjan portfolio studio." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -108,7 +108,7 @@ function AuthPage() {
 
       <header className="flex items-center justify-between px-5 py-5 md:px-10 md:py-7">
         <Link to="/" className="meta inline-flex flex-col items-center whitespace-nowrap text-paper transition-opacity hover:opacity-70">
-          <span className="wordmark">thegodnamed</span>
+          <span className="wordmark">Gor Arsakjan</span>
           <span className="-mr-[0.3em] mt-[3px] whitespace-nowrap text-[0.5rem] tracking-[0.3em] text-paper/85 md:mt-1 md:text-[0.5625rem]">PHOTOGRAPHY · VISUALS</span>
         </Link>
         <Link to="/" className="meta text-[0.6875rem] text-paper/70 hover:text-paper">← Website</Link>

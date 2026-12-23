@@ -26,9 +26,9 @@ import { contact } from "@/content/contact";
 export const Route = createFileRoute("/")({
   head: (ctx) => { const loaderData = ctx.loaderData; return withLang(ctx, {
     meta: [
-      { title: "Photographer in Tallinn — portraits, couples & commercial | thegodnamed" },
+      { title: "Photographer in Tallinn — portraits, couples & commercial | Gor Arsakjan" },
       { name: "description", content: "Gor Arsakjan — photographer and videographer in Tallinn. Portraits, couples, commercial, automotive and real estate shoots across Estonia." },
-      { property: "og:title", content: "Photographer in Tallinn — portraits, couples & commercial | thegodnamed" },
+      { property: "og:title", content: "Photographer in Tallinn — portraits, couples & commercial | Gor Arsakjan" },
       { property: "og:description", content: "Gor Arsakjan — photographer and videographer in Tallinn. Portraits, couples, commercial, automotive and real estate shoots across Estonia." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -58,7 +58,7 @@ function businessSchema(image: string, reviews: PublicReview[]) {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
     "@id": "https://www.thegodnamed.ee/#business",
-    name: "thegodnamed",
+    name: "Gor Arsakjan",
     alternateName: "Gor Arsakjan Photography",
     description: "Photographer and videographer in Tallinn: portraits, couples, commercial, automotive, video and real estate.",
     url: "https://www.thegodnamed.ee/",

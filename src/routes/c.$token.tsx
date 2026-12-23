@@ -5,7 +5,7 @@ import { LangSwitch, useI18n } from "@/lib/i18n";
 /** A regular client's own page: every active gallery made for them, newest first. */
 export const Route = createFileRoute("/c/$token")({
   loader: ({ params }) => getPortal({ data: { token: params.token } }),
-  head: () => ({ meta: [{ title: "Your galleries — thegodnamed" }, { name: "robots", content: "noindex, nofollow" }, { name: "referrer", content: "no-referrer" }] }),
+  head: () => ({ meta: [{ title: "Your galleries — Gor Arsakjan" }, { name: "robots", content: "noindex, nofollow" }, { name: "referrer", content: "no-referrer" }] }),
   component: PortalPage,
 });
 
@@ -23,8 +23,8 @@ function PortalPage() {
   return (
     <main className="min-h-[100svh]">
       <header className="flex items-center justify-between gap-4 px-5 py-4 md:px-10 md:py-6">
-        <Link to="/" aria-label="thegodnamed — open the website" className="meta inline-flex flex-col items-center whitespace-nowrap text-paper transition-opacity hover:opacity-60">
-          <span className="wordmark">thegodnamed</span>
+        <Link to="/" aria-label="Gor Arsakjan — open the website" className="meta inline-flex flex-col items-center whitespace-nowrap text-paper transition-opacity hover:opacity-60">
+          <span className="wordmark">Gor Arsakjan</span>
           <span className="-mr-[0.3em] mt-[3px] whitespace-nowrap text-[0.5rem] tracking-[0.3em] text-paper/85 md:mt-1 md:text-[0.5625rem]">PHOTOGRAPHY · VISUALS</span>
         </Link>
         <LangSwitch />

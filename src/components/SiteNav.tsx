@@ -65,10 +65,10 @@ export function SiteNav() {
             to="/"
             hash="top"
             onClick={(e) => glideAfterClose(e, "top", () => setMenu(false))}
-            aria-label="thegodnamed"
+            aria-label="Gor Arsakjan"
             className="inline-flex flex-col items-center whitespace-nowrap transition-opacity hover:opacity-60"
           >
-            <span className="wordmark">thegodnamed</span>
+            <span className="wordmark">Gor Arsakjan</span>
             <span
               className={`-mr-[0.3em] mt-[3px] whitespace-nowrap text-[0.5rem] tracking-[0.3em] transition-colors duration-500 ease-in-out md:mt-1 md:text-[0.5625rem] ${light ? "text-ink/75" : "text-paper/85"}`}
             >

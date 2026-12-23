@@ -47,7 +47,7 @@ function safeName(name: string) {
 }
 
 /** Web-sized JPEG for the gallery grid and viewer (the original stays untouched for download). */
-/** Draws the photo at ≤2048px; with `mark`, tiles a diagonal "thegodnamed" across it. */
+/** Draws the photo at ≤2048px; with `mark`, tiles a diagonal "Gor Arsakjan" across it. */
 function render(bmp: ImageBitmap, mark: boolean): Promise<Blob | null> {
   const scale = Math.min(1, 2048 / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement("canvas");
@@ -73,8 +73,8 @@ function render(bmp: ImageBitmap, mark: boolean): Promise<Blob | null> {
     let row = 0;
     for (let y = -R; y < R; y += stepY, row++) {
       for (let x = -R + (row % 2) * (stepX / 2); x < R; x += stepX) {
-        ctx.strokeText("thegodnamed", x, y);
-        ctx.fillText("thegodnamed", x, y);
+        ctx.strokeText("Gor Arsakjan", x, y);
+        ctx.fillText("Gor Arsakjan", x, y);
       }
     }
     ctx.restore();

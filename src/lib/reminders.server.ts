@@ -67,8 +67,8 @@ async function askForReviews(sb: any, origin: string) {
     let sent = false;
     const key = process.env["RESEND_API_KEY"];
     if (key && d.client_email) {
-      const from = process.env["RESEND_FROM"] || "thegodnamed <onboarding@resend.dev>";
-      const text = `${name ? `Hi ${name}!` : "Hi!"}\n\nThank you for the shoot. If you liked the photos, I'd be grateful for a few words — it takes a minute:\n${link}\n\nAitäh! / Спасибо!\n— Gor, thegodnamed`;
+      const from = process.env["RESEND_FROM"] || "Gor Arsakjan <onboarding@resend.dev>";
+      const text = `${name ? `Hi ${name}!` : "Hi!"}\n\nThank you for the shoot. If you liked the photos, I'd be grateful for a few words — it takes a minute:\n${link}\n\nAitäh! / Спасибо!\n— Gor Arsakjan`;
       try {
         const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from, to: [d.client_email], subject: "How did the photos turn out?", text }) });
         sent = r.ok;

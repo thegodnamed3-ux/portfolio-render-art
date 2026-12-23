@@ -26,7 +26,7 @@ function Fallback({ meta, t1, t2, text, actions }: { meta: string; t1: string; t
   return (
     <main className="flex min-h-[100svh] flex-col bg-background text-paper">
       <header className="px-5 py-5 md:px-10 md:py-7">
-        <a href="/" className="wordmark text-paper transition-opacity hover:opacity-70">thegodnamed</a>
+        <a href="/" className="wordmark text-paper transition-opacity hover:opacity-70">Gor Arsakjan</a>
       </header>
       <section className="flex flex-1 flex-col justify-end px-5 pb-12 md:px-10 md:pb-16">
         <p className="meta text-paper/55">{meta}</p>
@@ -80,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "thegodnamed — Photography & film in Tallinn" },
+      { title: "Gor Arsakjan — Photography & film in Tallinn" },
       { name: "description", content: "Photography, film & visual storytelling, made in Tallinn." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -134,7 +134,7 @@ function RootShell({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
-        <div id="splash" aria-hidden="true"><img src="/brand/splash-logo.webp" alt="" width={1400} height={315} fetchPriority="high" decoding="async" /></div>
+        <div id="splash" aria-hidden="true"><img src="/brand/splash-logo.webp?v=2" alt="" width={1400} height={184} fetchPriority="high" decoding="async" /></div>
         {children}
         <Scripts />
       </body>

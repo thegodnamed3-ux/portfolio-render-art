@@ -156,9 +156,9 @@ export function ContactSection({ id, reviews: withReviews = true }: { id?: strin
 
       <footer className="meta mt-12 border-t border-ink/15 pt-6 text-ink-muted md:pt-10">
         {/* The closing line of the page: the wordmark set edge to edge, like a magazine's last spread. */}
-        <Link to="/" hash="top" aria-label="thegodnamed" className="block text-ink transition-opacity hover:opacity-70">
+        <Link to="/" hash="top" aria-label="Gor Arsakjan" className="block text-ink transition-opacity hover:opacity-70">
           <svg viewBox="0 0 1000 150" aria-hidden className="block h-auto w-full overflow-visible">
-            <text x="0" y="122" textLength="1000" lengthAdjust="spacingAndGlyphs" className="wordmark" style={{ fontSize: 168, fill: "currentColor" }}>thegodnamed</text>
+            <text x="0" y="122" textLength="1000" lengthAdjust="spacingAndGlyphs" className="wordmark" style={{ fontSize: 168, fill: "currentColor" }}>Gor Arsakjan</text>
           </svg>
         </Link>
         <div className="mt-4 flex items-baseline justify-end gap-4 md:mt-6">

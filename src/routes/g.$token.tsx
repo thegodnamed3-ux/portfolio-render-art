@@ -17,13 +17,13 @@ export const Route = createFileRoute("/g/$token")({
   loader: ({ params }) => getDelivery({ data: { token: params.token } }),
   head: ({ loaderData }) => ({
     meta: [
-      { title: loaderData?.state === "ok" ? `${loaderData.delivery.title} — thegodnamed` : "Gallery — thegodnamed" },
+      { title: loaderData?.state === "ok" ? `${loaderData.delivery.title} — Gor Arsakjan` : "Gallery — Gor Arsakjan" },
       { name: "robots", content: "noindex, nofollow" },
       // Link preview in Telegram / WhatsApp / iMessage: the gallery's title and its cover photo.
       ...(loaderData?.state === "ok"
         ? [
             { property: "og:title", content: loaderData.delivery.title },
-            { property: "og:description", content: `${loaderData.delivery.files.length} photos · thegodnamed` },
+            { property: "og:description", content: `${loaderData.delivery.files.length} photos · Gor Arsakjan` },
             { property: "og:type", content: "website" },
             ...(loaderData.delivery.cover ? [{ property: "og:image", content: loaderData.delivery.cover }, { name: "twitter:card", content: "summary_large_image" }, { name: "twitter:image", content: loaderData.delivery.cover }] : []),
           ]
@@ -133,8 +133,8 @@ function DeliveryPage() {
   return (
     <main className="min-h-[100svh]">
       <header className="flex items-center justify-between gap-4 px-5 py-4 md:px-10 md:py-6">
-        <Link to="/" aria-label="thegodnamed — open the website" className="meta inline-flex flex-col items-center whitespace-nowrap text-paper transition-opacity hover:opacity-60">
-          <span className="wordmark">thegodnamed</span>
+        <Link to="/" aria-label="Gor Arsakjan — open the website" className="meta inline-flex flex-col items-center whitespace-nowrap text-paper transition-opacity hover:opacity-60">
+          <span className="wordmark">Gor Arsakjan</span>
           <span className="-mr-[0.3em] mt-[3px] whitespace-nowrap text-[0.5rem] tracking-[0.3em] text-paper/85 md:mt-1 md:text-[0.5625rem]">PHOTOGRAPHY · VISUALS</span>
         </Link>
         <div className="flex items-baseline gap-5">
@@ -499,7 +499,7 @@ function Tile({ f, mark, onOpen, onFavorite, onNote, onDownload }: {
         />
         {f.overlay && (
           <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
-            <span className="wordmark -rotate-12 text-[clamp(0.7rem,2.2cqw,1.4rem)] text-white/35 [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]">thegodnamed</span>
+            <span className="wordmark -rotate-12 text-[clamp(0.7rem,2.2cqw,1.4rem)] text-white/35 [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]">Gor Arsakjan</span>
           </span>
         )}
       </button>

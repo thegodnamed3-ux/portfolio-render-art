@@ -21,7 +21,7 @@ export const Route = createFileRoute("/gallery/$category_/$shoot")({
   head: (ctx) => {
     const d = ctx.loaderData;
     const c = d ? getCategory(d.slug) : undefined;
-    const title = d ? `${d.shoot.title} — thegodnamed` : "thegodnamed";
+    const title = d ? `${d.shoot.title} — Gor Arsakjan` : "Gor Arsakjan";
     const where = [d?.shoot.location, d?.shoot.year].filter(Boolean).join(", ");
     const desc = d ? `${d.shoot.title}${c ? ` — ${c.title.toLowerCase()}` : ""} photoshoot by Gor Arsakjan${where ? `, ${where}` : " in Tallinn, Estonia"}. ${d.shoot.photos.length} frames.` : "";
     const head = withLang(ctx, { meta: [{ title }, { property: "og:title", content: title }, ...(desc ? [{ name: "description", content: desc }, { property: "og:description", content: desc }] : [])] }, d?.shoot.cover ? { image: d.shoot.cover } : {});
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/gallery/$category_/$shoot")({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "thegodnamed", item: "https://www.thegodnamed.ee/" },
+        { "@type": "ListItem", position: 1, name: "Gor Arsakjan", item: "https://www.thegodnamed.ee/" },
         { "@type": "ListItem", position: 2, name: c.title, item: `https://www.thegodnamed.ee/gallery/${c.slug}` },
         { "@type": "ListItem", position: 3, name: d.shoot.title, item: `https://www.thegodnamed.ee/gallery/${c.slug}/${d.shoot.id}` },
       ],

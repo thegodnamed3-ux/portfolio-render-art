@@ -3,7 +3,7 @@ export function renderErrorPage(): string {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Something went wrong — thegodnamed</title>
+    <title>Something went wrong — Gor Arsakjan</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,7 +26,7 @@ export function renderErrorPage(): string {
     </style>
   </head>
   <body>
-    <header><a class="mark" href="/">thegodnamed</a></header>
+    <header><a class="mark" href="/">Gor Arsakjan</a></header>
     <main>
       <span class="meta">Error</span>
       <h1>Something went <em>sideways.</em></h1>

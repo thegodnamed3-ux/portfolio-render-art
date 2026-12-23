@@ -18,8 +18,8 @@ export const Route = createFileRoute("/$category")({
   head: (ctx) => {
     const loaderData = ctx.loaderData;
     const c = loaderData ? getCategory(loaderData.slug) : undefined;
-    if (!c) return { meta: [{ title: "Not found — thegodnamed" }, { name: "robots", content: "noindex" }] };
-    const title = `${c.title} — thegodnamed`;
+    if (!c) return { meta: [{ title: "Not found — Gor Arsakjan" }, { name: "robots", content: "noindex" }] };
+    const title = `${c.title} — Gor Arsakjan`;
     const image = loaderData?.sessions[0]?.cover.src ?? (c.videos[0] ? `https://i.ytimg.com/vi/${c.videos[0].id}/hqdefault.jpg` : undefined);
     return withLang(ctx, {
       meta: [
@@ -65,7 +65,7 @@ function CategoryPage() {
       </section>
 
       <footer className="meta flex items-center justify-between border-t border-border px-5 py-6 text-muted-foreground md:px-10">
-        <Link to="/" className="wordmark text-paper">thegodnamed</Link>
+        <Link to="/" className="wordmark text-paper">Gor Arsakjan</Link>
         <Link to="/" hash="contact" className="hover:text-paper">{t("book.l1")} {t("book.l2").replace(/\.$/, "")}</Link>
       </footer>
     </main>

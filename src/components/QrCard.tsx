@@ -86,7 +86,7 @@ export function QrCardButton({ className }: { className?: string }) {
               key="qr"
               role="dialog"
               aria-modal="true"
-              aria-label="thegodnamed — QR code"
+              aria-label="Gor Arsakjan — QR code"
               className="fixed inset-0 z-[130] flex items-center justify-center bg-white/[0.06] p-6 backdrop-blur-2xl backdrop-saturate-150"
               onClick={() => setOpen(false)}
               initial={{ opacity: 0 }}
@@ -105,7 +105,7 @@ export function QrCardButton({ className }: { className?: string }) {
               >
                 <SoftQr />
                 <figcaption className="flex flex-col items-center gap-1.5 text-center">
-                  <span className="wordmark text-xl">thegodnamed</span>
+                  <span className="wordmark text-xl">Gor Arsakjan</span>
                   <span className="meta text-[0.6875rem] tracking-[0.2em] text-paper/55">PHOTOGRAPHY · VISUALS</span>
                   <span className="meta mt-1 text-[0.75rem] text-paper/70">thegodnamed.ee</span>
                 </figcaption>

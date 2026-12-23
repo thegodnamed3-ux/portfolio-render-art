@@ -9,7 +9,7 @@ const T: Record<string, [et: string, ru: string]> = {
   "Photography, film & visual storytelling. Made in Tallinn.": ["Fotograafia, video ja visuaalne lugude jutustamine. Tehtud Tallinnas.", "Фотография, видео и визуальные истории. Сделано в Таллине."],
   "Photography, film & visual storytelling, made in Tallinn.": ["Fotograafia, video ja visuaalne lugude jutustamine. Tehtud Tallinnas.", "Фотография, видео и визуальные истории. Сделано в Таллине."],
   "Photographer in Tallinn": ["Fotograaf Tallinnas", "Фотограф в Таллине"],
-  "portraits, couples & commercial | thegodnamed": ["portreed, paarid ja reklaam | thegodnamed", "портреты, пары и реклама | thegodnamed"],
+  "portraits, couples & commercial | Gor Arsakjan": ["portreed, paarid ja reklaam | Gor Aršakjan", "портреты, пары и реклама | Гор Аршакян"],
   "Gor Arsakjan": ["Gor Aršakjan", "Гор Аршакян"],
   "photographer and videographer in Tallinn. Portraits, couples, commercial, automotive and real estate shoots across Estonia.": ["fotograaf ja videograaf Tallinnas. Portreed, paarid, reklaam, autod ja kinnisvara üle Eesti.", "фотограф и видеограф в Таллине. Портреты, пары, реклама, авто и недвижимость по всей Эстонии."],
   "Privacy policy": ["Privaatsuspoliitika", "Политика конфиденциальности"],
@@ -46,7 +46,7 @@ export function withLang(ctx: Ctx, head: Head, opts: { categorySlug?: string; ca
   meta.push({ property: "og:locale", content: lang === "et" ? "et_EE" : lang === "ru" ? "ru_RU" : "en_GB" });
   const path = ctx.match?.pathname ?? "/";
   if (origin) {
-    meta.push({ property: "og:url", content: `${origin}${path}` }, { property: "og:site_name", content: "thegodnamed" });
+    meta.push({ property: "og:url", content: `${origin}${path}` }, { property: "og:site_name", content: "Gor Arsakjan" });
     const img = opts.image;
     if (img && !meta.some((m) => m["property"] === "og:image")) meta.push({ property: "og:image", content: img }, { name: "twitter:image", content: img });
   }

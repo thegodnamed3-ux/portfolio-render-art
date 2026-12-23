@@ -35,6 +35,7 @@ type FileRow = {
   id: string; delivery_id: string; storage_path: string; preview_path: string | null;
   file_name: string; size: number; w: number | null; h: number | null; position: number;
   favorite: boolean; client_note: string | null; preview_wm_path?: string | null; branded_path?: string | null;
+  folder?: string | null;
 };
 
 const btn = "meta inline-flex items-center justify-center gap-2 rounded-full border border-border px-4 py-2 text-paper/85 transition-colors hover:border-paper/60 hover:text-paper disabled:opacity-40";

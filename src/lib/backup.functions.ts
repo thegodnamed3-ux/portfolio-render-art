@@ -15,6 +15,9 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
 
 const PAGE = 1000;
 
+type BackupValue = string | number | boolean | null | BackupValue[] | { [key: string]: BackupValue };
+type BackupRow = Record<string, BackupValue>;
+
 /** One page (1000 rows) of a table, oldest first where the table has a created_at/id to sort by. */
 export const backupTable = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -28,7 +31,7 @@ export const backupTable = createServerFn({ method: "POST" })
     let res = await range(sb.from(data.table).select("*").order("id", { ascending: true }));
     if (res.error) res = await range(sb.from(data.table).select("*"));
     if (res.error) throw new Error(`${data.table}: ${res.error.message}`);
-    const rows = (res.data ?? []) as Record<string, unknown>[];
+    const rows = (res.data ?? []) as BackupRow[];
     return { rows, more: rows.length === PAGE };
   });
 

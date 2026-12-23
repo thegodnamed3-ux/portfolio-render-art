@@ -32,8 +32,8 @@ async function walk(entry: Entry, folder: string | null, out: FolderFile[]) {
 /** From a drop: loose photos have no folder; a dropped folder (and everything inside it) gets the folder's name. */
 export async function filesFromDrop(dt: DataTransfer): Promise<FolderFile[]> {
   const entries = Array.from(dt.items ?? [])
-    .map((it) => (it as DataTransferItem & { webkitGetAsEntry?: () => Entry | null }).webkitGetAsEntry?.() ?? null)
-    .filter((e): e is Entry => !!e);
+    .map((it) => (it as unknown as { webkitGetAsEntry?: () => Entry | null }).webkitGetAsEntry?.() ?? null)
+    .filter((e): e is Entry => e !== null);
   if (!entries.length) return Array.from(dt.files ?? []).map((file) => ({ file, folder: null }));
   const out: FolderFile[] = [];
   for (const e of entries) await walk(e, e.isDirectory ? clean(e.name) : null, out);

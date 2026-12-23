@@ -174,6 +174,7 @@ export type Database = {
           delivery_id: string
           favorite: boolean
           file_name: string
+          folder: string | null
           h: number | null
           id: string
           position: number
@@ -191,6 +192,7 @@ export type Database = {
           delivery_id: string
           favorite?: boolean
           file_name: string
+          folder?: string | null
           h?: number | null
           id?: string
           position?: number
@@ -207,6 +209,7 @@ export type Database = {
           delivery_id?: string
           favorite?: boolean
           file_name?: string
+          folder?: string | null
           h?: number | null
           id?: string
           position?: number

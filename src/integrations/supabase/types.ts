@@ -28,6 +28,7 @@ export type Database = {
           status: string
           wished_date: string | null
         }
+        ComputedFields: never
         Insert: {
           contact: string
           created_at?: string
@@ -76,6 +77,7 @@ export type Database = {
           updated_at: string
           watermark: boolean
         }
+        ComputedFields: never
         Insert: {
           brand?: Json | null
           client_email?: string | null
@@ -132,6 +134,7 @@ export type Database = {
           id: string
           kind: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delivery_id: string
@@ -180,6 +183,7 @@ export type Database = {
           storage_path: string
           w: number | null
         }
+        ComputedFields: never
         Insert: {
           branded_path?: string | null
           client_note?: string | null
@@ -230,6 +234,7 @@ export type Database = {
           name: string | null
           token: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
@@ -270,6 +275,7 @@ export type Database = {
           tags: string[]
           w: number
         }
+        ComputedFields: never
         Insert: {
           album?: string | null
           created_at?: string
@@ -310,6 +316,7 @@ export type Database = {
           lang: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -336,6 +343,7 @@ export type Database = {
           referrer: string | null
           visitor: string
         }
+        ComputedFields: never
         Insert: {
           country?: string | null
           created_at?: string
@@ -362,6 +370,7 @@ export type Database = {
           photoshoot_id: string
           position: number
         }
+        ComputedFields: never
         Insert: {
           media_id: string
           photoshoot_id: string
@@ -407,6 +416,7 @@ export type Database = {
           updated_at: string
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           album?: string | null
           category: string
@@ -464,6 +474,7 @@ export type Database = {
           source_key: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           body: string
@@ -519,6 +530,7 @@ export type Database = {
           updated_at: string
           whatsapp_url: string | null
         }
+        ComputedFields: never
         Insert: {
           about_image?: Json | null
           featured_columns?: number | null
@@ -559,6 +571,7 @@ export type Database = {
           phone: string | null
           template_id: string | null
         }
+        ComputedFields: never
         Insert: {
           company?: string | null
           created_at?: string
@@ -589,6 +602,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

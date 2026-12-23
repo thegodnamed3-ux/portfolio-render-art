@@ -414,9 +414,13 @@ function Gallery({ d, access }: { d: Delivery; access: AccessKey }) {
               const groups: { folder: string | null; items: { f: DeliveryFile; i: number }[] }[] = [];
               shown.forEach((f, i) => { const k = f.folder ?? null; let g = groups.find((x) => x.folder === k); if (!g) { g = { folder: k, items: [] }; groups.push(g); } g.items.push({ f, i }); });
               const titled = groups.some((g) => g.folder !== null);
+              // One folder uploaded with sub-folders inside ("Vera / Kitchen", "Vera / Living room"): show just the sub-folder names.
+              const named = groups.filter((g) => g.folder !== null).map((g) => g.folder!);
+              const top = named.length > 1 && named.every((n) => n.includes(" / ") && n.split(" / ")[0] === named[0]!.split(" / ")[0]) ? `${named[0]!.split(" / ")[0]} / ` : "";
+              const label = (f: string) => (top && f.startsWith(top) ? f.slice(top.length) : f);
               return groups.map((g) => (
                 <div key={g.folder ?? ""}>
-                  {titled && <p className="meta mb-3 text-paper/80">{g.folder ?? "—"} <span className="text-paper/45">· {g.items.length}</span></p>}
+                  {titled && <p className="meta mb-3 text-paper/80">{g.folder !== null ? label(g.folder) : "—"} <span className="text-paper/45">· {g.items.length}</span></p>}
                   <div style={{ containerType: "inline-size" }}>
 <ul
               className="grid grid-flow-row-dense [--cols:4] [--gap:0.25rem] sm:[--gap:0.375rem] md:[--cols:6] lg:[--cols:8]"

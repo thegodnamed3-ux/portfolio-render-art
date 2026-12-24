@@ -157,7 +157,7 @@ function Overlay({ initial, onClose }: { initial: string; onClose: () => void })
           <div className="mx-4 h-px bg-paper/10 md:mx-8" />
 
           <div ref={scroller} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 pt-6 md:px-8">
-            <div key={cat} className="grid gap-10 md:grid-cols-3 md:gap-x-8 md:gap-y-14">
+            <div key={cat} className={`grid md:grid-cols-3 md:gap-x-8 md:gap-y-14 ${isVideo ? "gap-10" : "grid-cols-2 gap-x-4 gap-y-8"}`}>
               {isVideo
                 ? c.videos.map((v, i) => (
                     <Cover key={v.id} i={i} title={v.title} meta={t("pf.film")} onSelect={() => setSelected({ kind: "film", v })}>
@@ -168,7 +168,7 @@ function Overlay({ initial, onClose }: { initial: string; onClose: () => void })
                   ))
                 : sessions?.map((s, i) => (
                     <Cover key={s.id} i={i} title={s.title} meta={`${String(s.count).padStart(2, "0")} ${p(s.count, FRAMES)}`} onSelect={() => setSelected({ kind: "shoot", s })}>
-                      <StackPreview s={s} eager={i < 2} demo={demo && i === 0} />
+                      <StackPreview s={s} eager={i < 4} demo={demo && i === 0} count={`${s.count}`} />
                     </Cover>
                   ))}
             </div>
@@ -177,9 +177,11 @@ function Overlay({ initial, onClose }: { initial: string; onClose: () => void })
           </div>
 
           <AnimatePresence>
-            {!scrolled && guide && !isVideo && (sessions?.length ?? 0) > 1 && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-4">
-                <span className="meta text-[0.6875rem] tracking-[0.28em] text-paper/60">{t("pf.scroll")}</span>
+            {/* Until the first scroll: a soft fade at the bottom and a moving arrow say "there is more below". */}
+            {!scrolled && !isVideo && (sessions?.length ?? 0) > 2 && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-none absolute inset-x-0 bottom-0 flex h-28 flex-col items-center justify-end bg-gradient-to-t from-viewer/80 to-transparent pb-4">
+                <span className="meta text-[0.6875rem] tracking-[0.28em] text-paper/75">{t("pf.scroll")}</span>
+                <motion.span aria-hidden className="mt-1 text-paper/75" animate={reduce ? {} : { y: [0, 5, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}>↓</motion.span>
               </motion.div>
             )}
           </AnimatePresence>
@@ -249,24 +251,32 @@ function Cover({ i, title, meta, onSelect, children }: { i: number; title: strin
 }
 
 /** Straight stack preview: depth via translation only, never rotation. */
-function StackPreview({ s, eager, demo }: { s: Session; eager: boolean; demo: boolean }) {
+function StackPreview({ s, eager, demo, count }: { s: Session; eager: boolean; demo: boolean; count: string }) {
   const alt = usePhotoAlt()(s.category, s.title);
   const under = s.images.slice(1, 3);
+  // Cards underneath peek out at the top-right, a little turned, so a cover reads as a set of photos.
+  const peek = [{ x: 9, y: -9, r: 2.2 }, { x: 17, y: -16, r: 4.4 }];
   return (
-    <div className="pb-[12px] pr-[12px]">
+    <div className="pr-[20px] pt-[18px]">
       <div className="relative" style={{ aspectRatio: `${s.cover.w} / ${s.cover.h}` }}>
         {under.map((p, k) => (
-          <div key={k} aria-hidden className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal" style={{ transform: `translate(${(under.length - k) * 6}px, ${(under.length - k) * 6}px)`, zIndex: k }}>
-            <img src={p.sm} alt="" loading="lazy" className={`h-full w-full object-cover transition-[filter] duration-500 ${demo ? "brightness-[0.85]" : "brightness-[0.55]"}`} />
+          <div key={k} aria-hidden className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal ring-1 ring-paper/15 transition-transform duration-500 group-hover:translate-x-1" style={{ transform: `translate(${peek[k]!.x}px, ${peek[k]!.y}px) rotate(${peek[k]!.r}deg)`, zIndex: 2 - k, transformOrigin: "bottom left" }}>
+            <img src={p.sm} alt="" loading="lazy" className={`h-full w-full object-cover transition-[filter] duration-500 ${demo ? "brightness-[0.9]" : "brightness-[0.72]"}`} />
           </div>
-        )).reverse()}
+        ))}
         <motion.div
           className="absolute inset-0 z-10"
           animate={demo ? { x: [0, 18, 0] } : { x: 0 }}
           transition={{ duration: 0.8, ease: "easeOut", times: [0, 0.45, 1] }}
         >
-        <div className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal shadow-[0_18px_40px_-18px_oklch(0_0_0/0.9)] transition-transform duration-500 group-hover:-translate-x-1 group-hover:-translate-y-1">
-          <img src={s.cover.src} srcSet={`${s.cover.sm} 600w, ${s.cover.src} 1240w`} sizes="(min-width: 768px) 30vw, 90vw" alt={alt} loading={eager ? "eager" : "lazy"} className="h-full w-full object-cover" />
+        <div className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal shadow-[0_18px_40px_-18px_oklch(0_0_0/0.9)] ring-1 ring-paper/10 transition-transform duration-500 group-hover:-translate-x-1 group-hover:-translate-y-1">
+          {/* Small screens load the light copy: dozens of full-size covers could run a phone out of memory. */}
+          <img src={s.cover.sm} srcSet={`${s.cover.sm} 600w, ${s.cover.src} 1240w`} sizes="(min-width: 768px) 30vw, 46vw" alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />
+          {/* How many photos are inside. */}
+          <span className="meta absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-viewer/70 px-2.5 py-1 text-[0.625rem] text-paper backdrop-blur-sm">
+            <svg viewBox="0 0 16 16" aria-hidden className="size-3 fill-none stroke-current" strokeWidth="1.4"><rect x="2" y="4.5" width="9" height="9" rx="1.5" /><path d="M5 2.5h7.5A1.5 1.5 0 0 1 14 4v7.5" /></svg>
+            {count}
+          </span>
         </div>
         </motion.div>
       </div>

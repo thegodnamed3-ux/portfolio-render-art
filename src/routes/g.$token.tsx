@@ -579,18 +579,21 @@ function FolderBar({ items }: { items: { id: string; label: string; count: numbe
     return () => io.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items.map((i) => i.id).join()]);
-  // Keep the highlighted button in view on phones.
-  useEffect(() => { bar.current?.querySelector<HTMLElement>(`[data-id="${active}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }); }, [active]);
   const go = (id: string) => {
     setActive(id);
-    document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    const el = document.getElementById(id);
+    if (!el) return;
+    // Land just below the bar, however many rows of buttons it has.
+    const gap = (bar.current?.offsetHeight ?? 0) + 28;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - gap, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   return (
     <div className="sticky top-3 z-30 -mx-1 mb-2 flex justify-start">
-      <div ref={bar} role="navigation" aria-label="Folders" className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-white/15 bg-black/45 p-1 shadow-[0_6px_24px_rgb(0_0_0/0.35)] backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Every folder visible: the buttons wrap onto more rows instead of scrolling sideways. */}
+      <div ref={bar} role="navigation" aria-label="Folders" className="flex max-w-full flex-wrap gap-1 rounded-[22px] border border-white/15 bg-black/45 p-1 shadow-[0_6px_24px_rgb(0_0_0/0.35)] backdrop-blur-xl">
         {items.map((i) => (
           <button key={i.id} type="button" data-id={i.id} onClick={() => go(i.id)} aria-current={active === i.id ? "true" : undefined}
-            className={cn("shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[0.6875rem] uppercase tracking-[0.14em] transition-colors duration-200", active === i.id ? "bg-white text-black" : "text-white/80 hover:bg-white/10 hover:text-white")}>
+            className={cn("max-w-[44vw] truncate whitespace-nowrap rounded-full px-3 py-1.5 text-[0.625rem] uppercase tracking-[0.12em] transition-colors duration-200 sm:max-w-none sm:px-4 sm:py-2 sm:text-[0.6875rem] sm:tracking-[0.14em]", active === i.id ? "bg-white text-black" : "text-white/80 hover:bg-white/10 hover:text-white")}>
             {i.label} <span className={active === i.id ? "text-black/50" : "text-white/45"}>{i.count}</span>
           </button>
         ))}

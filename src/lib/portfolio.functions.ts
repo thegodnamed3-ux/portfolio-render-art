@@ -147,6 +147,14 @@ export const importWfolio = createServerFn({ method: "POST" })
     return { imported, sessions, skipped: false };
   });
 
+/** Categories saved in the studio's "Categories" tab (null = the built-in list). */
+export const getSiteCategories = createServerFn({ method: "GET" }).handler(async () => {
+  // "*" survives the column not being there before migration 0035.
+  const { data } = await publicClient().from("site_settings").select("*").eq("id", 1).maybeSingle();
+  const raw = (data as Record<string, unknown> | null)?.["categories"];
+  return Array.isArray(raw) && raw.length ? (raw as import("@/content/categories").SiteCategory[]) : null;
+});
+
 /** Public site settings (e.g. WhatsApp link set in the studio). */
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(async () => {
   const { data } = await publicClient().from("site_settings").select("whatsapp_url").eq("id", 1).maybeSingle();

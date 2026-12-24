@@ -13,6 +13,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { trackView } from "../lib/analytics.functions";
 import { I18nProvider, getSiteInfo, useI18n } from "../lib/i18n";
+import { applySiteCategories } from "../content/categories";
+import { getSiteCategories } from "../lib/portfolio.functions";
 
 import { LightboxProvider } from "../components/Lightbox";
 import { PortfolioProvider } from "../components/PortfolioOverlay";
@@ -106,7 +108,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=3" },
     ],
   }),
-  loader: () => getSiteInfo(),
+  // Language, address and the categories saved in the studio (they shape the menu and the category pages).
+  loader: async () => { const [info, categories] = await Promise.all([getSiteInfo(), getSiteCategories().catch(() => null)]); applySiteCategories(categories); return { ...info, categories }; },
   staleTime: Infinity,
   shellComponent: RootShell,
   component: RootComponent,
@@ -150,7 +153,10 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const standalone = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, "") === "/links" });
-  const lang = Route.useLoaderData()?.lang ?? "en";
+  const loaded = Route.useLoaderData();
+  const lang = loaded?.lang ?? "en";
+  // Same categories on the server and in the browser before anything renders.
+  applySiteCategories(loaded?.categories ?? null);
   // Tells the safety-net script in <head> that scripts are running and animations are in charge.
   useEffect(() => { document.documentElement.dataset["hydrated"] = "1"; }, []);
 

@@ -1,4 +1,5 @@
 import { useI18n, type Lang } from "@/lib/i18n";
+import { categoryTitles } from "@/content/categories";
 
 /** What each discipline is called in a photo description, per language. */
 const KIND: Record<string, Record<Lang, string>> = {
@@ -13,7 +14,9 @@ const NAME: Record<Lang, string> = { en: "Gor Arsakjan", et: "Gor Aršakjan", ru
 
 /** Alt text for a photo, so it can be found in Google Images: "Portrait photography in Tallinn — Anna · Gor Arsakjan". */
 export function photoAlt(lang: Lang, category?: string | null, title?: string | null) {
-  const kind = (category && KIND[category]?.[lang]) || { en: "Photography", et: "Fotograafia", ru: "Фотосъёмка" }[lang];
+  // Built-in disciplines have a written phrase; a category added in the studio uses its title.
+  const saved = category ? categoryTitles[category] : undefined;
+  const kind = (category && KIND[category]?.[lang]) || (saved && ((lang === "et" ? saved.et : lang === "ru" ? saved.ru : undefined) || saved.en)) || { en: "Photography", et: "Fotograafia", ru: "Фотосъёмка" }[lang];
   return `${kind} ${IN_TALLINN[lang]}${title ? ` — ${title}` : ""} · ${NAME[lang]}`;
 }
 

@@ -8,7 +8,8 @@ import { glideAfterClose } from "@/lib/glide";
 
 /** `hash` items scroll the homepage; the Archive item opens the full-screen gallery. */
 const ARCHIVE = "archive";
-const archiveSlug = internalCategories[0]?.slug ?? "";
+/** First category with a gallery (read when rendering, after the saved categories are in). */
+const archiveSlug = () => internalCategories[0]?.slug ?? "";
 const links: { hash: string; key: Key }[] = [
   { hash: "work", key: "nav.work" },
   { hash: "disciplines", key: "nav.explore" },
@@ -111,7 +112,7 @@ export function SiteNav() {
                 );
                 const cls = "flex items-baseline justify-between py-5 text-paper";
                 return l.hash === ARCHIVE
-                  ? <Link to="/gallery/$category" params={{ category: archiveSlug }} onClick={() => setMenu(false)} className={cls} tabIndex={menu ? 0 : -1}>{inner}</Link>
+                  ? <Link to="/gallery/$category" params={{ category: archiveSlug() }} onClick={() => setMenu(false)} className={cls} tabIndex={menu ? 0 : -1}>{inner}</Link>
                   : <Link to="/" hash={l.hash} onClick={(e) => glideAfterClose(e, l.hash, () => setMenu(false))} className={cls} tabIndex={menu ? 0 : -1}>{inner}</Link>;
               })()}
             </li>
@@ -172,7 +173,7 @@ function DockMenu({ light, pathname }: { light: boolean; pathname: string }) {
       </>
     );
     return l.hash === ARCHIVE
-      ? <Link to="/gallery/$category" params={{ category: archiveSlug }} onClick={() => setOpen(false)} className={cls}>{label}</Link>
+      ? <Link to="/gallery/$category" params={{ category: archiveSlug() }} onClick={() => setOpen(false)} className={cls}>{label}</Link>
       : <Link to="/" hash={l.hash} onClick={(e) => glideAfterClose(e, l.hash, () => setOpen(false))} className={cls}>{label}</Link>;
   };
 

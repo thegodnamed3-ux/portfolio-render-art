@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { categories } from "@/content/categories";
+import { ensureCategories, internalCategories } from "@/content/categories";
 
 /** Sitemap for Google: home, every discipline, its archive and every published photoshoot. */
 export const Route = createFileRoute("/api/sitemap")({
@@ -7,6 +7,8 @@ export const Route = createFileRoute("/api/sitemap")({
     handlers: {
       GET: async ({ request }) => {
         const origin = new URL(request.url).origin;
+        await ensureCategories();
+        const categories = internalCategories;
         const paths: { p: string; mod?: string }[] = ["", "privacy", ...categories.flatMap((c) => [c.slug, `gallery/${c.slug}`])].map((p) => ({ p }));
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

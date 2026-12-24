@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { categoryTitles } from "@/content/categories";
 import { createServerFn } from "@tanstack/react-start";
 
 export type Lang = "en" | "et" | "ru";
@@ -248,8 +249,11 @@ export const getSiteInfo = createServerFn({ method: "GET" }).handler(async (): P
 });
 
 export function useCategoryTitle() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (slug: string, fallback: string) => {
+    // Titles saved in the studio's Categories tab win; then the built-in dictionary.
+    const saved = categoryTitles[slug];
+    if (saved) return (lang === "et" ? saved.et : lang === "ru" ? saved.ru : undefined) || (lang === "en" || !(`cat.${slug}` in D) ? saved.en : t(`cat.${slug}` as Key));
     const k = `cat.${slug}` as Key;
     return k in D ? t(k) : fallback;
   };

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, BarChart3, DatabaseBackup, Images, Inbox, Layers, LayoutTemplate, LogOut, MessageSquareQuote, Send, Settings2, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, BarChart3, DatabaseBackup, Images, Inbox, Layers, LayoutTemplate, LogOut, MessageSquareQuote, Send, Settings2, Tags, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -17,7 +17,8 @@ import { WorkGrid } from "@/components/WorkGrid";
 import { Spotlight } from "@/components/Spotlight";
 import { useLightbox } from "@/components/Lightbox";
 import { SessionStack } from "@/components/Gallery";
-import { categories } from "@/content/categories";
+import { allCategories, photoCategories } from "@/content/categories";
+import { CategoriesTab } from "@/components/admin/CategoriesTab";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -55,8 +56,7 @@ type Media = { id: string; sm: string; src: string; full_src: string; w: number;
 type Shoot = { id: string; category: string; title: string; location?: string | null; year?: number | null; album: string | null; cover_media_id: string | null; status: string; sort_order: number; source_url: string | null; source_album: string | null; import_batch: string | null; review_status: string | null };
 type Link_ = { photoshoot_id: string; media_id: string; position: number };
 
-const photoCats = categories.filter((c) => !c.external && c.videos.length === 0);
-const catTitle = (slug: string) => categories.find((c) => c.slug === slug)?.title ?? slug;
+const catTitle = (slug: string) => allCategories.find((c) => c.slug === slug)?.title ?? slug;
 
 const btn = "meta inline-flex items-center justify-center gap-2 rounded-full border border-border px-4 py-2 text-paper/85 transition-colors hover:border-paper/60 hover:text-paper disabled:opacity-40";
 const btnPrimary = "meta inline-flex items-center justify-center gap-2 rounded-full bg-paper px-4 py-2 text-ink transition-opacity hover:opacity-90 disabled:opacity-40";
@@ -239,12 +239,13 @@ function Shell({ children, onSignOut }: { children: ReactNode; onSignOut: () => 
   );
 }
 
-type Tab = "shoots" | "library" | "home" | "review" | "requests" | "clients" | "reviews" | "analytics" | "backup" | "settings";
+type Tab = "shoots" | "categories" | "library" | "home" | "review" | "requests" | "clients" | "reviews" | "analytics" | "backup" | "settings";
 const NAV: { group: string; items: { id: Tab; label: string; hint: string; Icon: LucideIcon }[] }[] = [
   {
     group: "Website",
     items: [
       { id: "shoots", label: "Photoshoots", hint: "The stacks shown in each discipline — order, covers, publishing.", Icon: Layers },
+      { id: "categories", label: "Categories", hint: "The disciplines on the website — add, rename, reorder, hide.", Icon: Tags },
       { id: "home", label: "Homepage", hint: "Hero slides, the About portrait and Selected works.", Icon: LayoutTemplate },
       { id: "library", label: "Media library", hint: "Every photo uploaded to the site.", Icon: Images },
       { id: "review", label: "Import review", hint: "Albums brought over from Wfolio, waiting for a decision.", Icon: Inbox },
@@ -285,7 +286,7 @@ function Studio() {
   const qc = useQueryClient();
   const runImport = useServerFn(importWfolio);
   const [tab, setTabState] = useState<Tab>("shoots");
-  const [cat, setCat] = useState(photoCats[0]!.slug);
+  const [cat, setCat] = useState(photoCategories[0]!.slug);
   const [selected, setSelected] = useState<string | null>(null);
   const pendingReviews = usePendingReviews();
   const newRequests = useNewRequests();
@@ -389,6 +390,8 @@ function Studio() {
           <ReviewsTab />
         ) : tab === "review" ? (
           <ReviewTab shoots={shoots} links={links} media={media} refresh={refresh} onEdit={(sh) => { setTab("shoots"); setCat(sh.category); setSelected(sh.id); }} />
+        ) : tab === "categories" ? (
+          <CategoriesTab shoots={shoots} />
         ) : tab === "home" ? (
           <HomeTab media={media} refresh={refresh} />
         ) : tab === "shoots" ? (
@@ -571,7 +574,7 @@ function ShootsTab({ cat, setCat, shoots, links, media, selected, setSelected, r
     <div className="grid gap-8 lg:grid-cols-[22rem_1fr]">
       <aside className={cn(current && "hidden lg:block")}>
         <div className="mb-4 flex flex-wrap gap-2">
-          {photoCats.map((c) => (
+          {photoCategories.map((c) => (
             <button key={c.slug} onClick={() => setCat(c.slug)} className={cn("meta rounded-full border px-3 py-1.5", cat === c.slug ? "border-paper bg-paper text-ink" : "border-border text-paper/70")}>
               {c.title}
             </button>
@@ -745,7 +748,7 @@ function ShootEditor({ shoot, shoots, links, byId, refresh, onClose, onSelect }:
           <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Title" />
           <input className={input} value={album} onChange={(e) => setAlbum(e.target.value)} placeholder="Original album (optional)" aria-label="Original album" />
           <select className={cn(input, "appearance-none")} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category">
-            {photoCats.map((c) => <option key={c.slug} value={c.slug} className="bg-background">{c.title}</option>)}
+            {photoCategories.map((c) => <option key={c.slug} value={c.slug} className="bg-background">{c.title}</option>)}
           </select>
           <input className={input} list="shoot-places" value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Location — e.g. Tallinn, Pirita beach" aria-label="Location" />
           <datalist id="shoot-places">{[...new Set(["Tallinn", "Tartu", "Pärnu", "Studio", ...shoots.map((s) => s.location ?? "")].filter((x) => x.trim()))].sort().map((x) => <option key={x} value={x} />)}</datalist>
@@ -887,7 +890,7 @@ function MoveSelect({ shoots, onPick, label, allowNew }: { shoots: Shoot[]; onPi
     >
       <option value="">{label}</option>
       {allowNew && <option value="new">New photoshoot</option>}
-      {photoCats.map((c) => (
+      {photoCategories.map((c) => (
         <optgroup key={c.slug} label={c.title}>
           {shoots.filter((s) => s.category === c.slug).map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
         </optgroup>
@@ -1056,14 +1059,17 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
    * A folder becomes a draft photoshoot named after it, with its photos in upload order and the first as cover.
    * If a shoot for that folder already exists, only the photos it does not have yet are added.
    */
-  const shootFromFolder = async (name: string) => {
+  // Category for photoshoots made from folders; the last choice is remembered. "" = do not make one.
+  const [shootCat, setShootCatState] = useState<string>(() => { try { const v = localStorage.getItem("tgn-shoot-cat"); if (v !== null && (v === "" || photoCategories.some((c) => c.slug === v))) return v; } catch { /* private mode */ } return photoCategories[0]?.slug ?? ""; });
+  const setShootCat = (v: string) => { setShootCatState(v); try { localStorage.setItem("tgn-shoot-cat", v); } catch { /* private mode */ } };
+  const shootFromFolder = async (name: string, chosen: string = shootCat) => {
     const check = <T,>(r: { error: { message: string } | null; data?: T | null }) => { if (r.error) throw new Error(r.error.message); return r.data as T; };
     const photos = check<{ id: string; origin_category: string | null }[]>(await supabase.from("media").select("id, origin_category").eq("album", name).order("created_at"));
     if (!photos.length) return null;
     const existing = (await supabase.from("photoshoots").select("id").eq("album", name).limit(1)).data?.[0];
     let id = existing?.id;
     if (!id) {
-      const category = photos.find((p) => p.origin_category)?.origin_category ?? photoCats[0]!.slug;
+      const category = (chosen && photoCategories.some((c) => c.slug === chosen) ? chosen : null) ?? photos.find((p) => p.origin_category)?.origin_category ?? photoCategories[0]!.slug;
       id = check<{ id: string }>(await supabase.from("photoshoots").insert({ category, title: name, album: name, cover_media_id: photos[0]!.id, status: "draft", sort_order: shoots.filter((s) => s.category === category).length }).select("id").single()).id;
     }
     const have = new Set((check<{ media_id: string }[]>(await supabase.from("photoshoot_images").select("media_id").eq("photoshoot_id", id))).map((r) => r.media_id));
@@ -1072,7 +1078,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
     return { created: !existing, added: add.length };
   };
   const makeShoot = (name: string) => act(async () => {
-    const r = await shootFromFolder(name);
+    const r = await shootFromFolder(name, shootCat || photoCategories[0]?.slug || "");
     if (!r) throw new Error("This folder has no photos yet");
   }, `Draft photoshoot “${name}” is ready in Photoshoots — pick its category and publish`);
 
@@ -1080,7 +1086,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
     let to = target;
     if (target === "new") {
       const first = media.find((m) => picked.has(m.id));
-      const category = first?.origin_category ?? photoCats[0]!.slug;
+      const category = first?.origin_category ?? photoCategories[0]!.slug;
       const r = await supabase.from("photoshoots").insert({ category, title: first?.album ?? "Untitled session", album: first?.album ?? null, status: "draft", sort_order: shoots.filter((s) => s.category === category).length }).select("id").single();
       if (r.error) throw r.error;
       to = r.data.id;
@@ -1122,7 +1128,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
       return error ? "could not be saved" : "done";
     });
     // Every uploaded folder also becomes a draft photoshoot.
-    if (folderNames.length) void batch.then(async () => {
+    if (folderNames.length && shootCat) void batch.then(async () => {
       for (const name of folderNames) {
         try { const r = await shootFromFolder(name); if (r) toast.success(r.created ? `Draft photoshoot “${name}” created — pick its category in Photoshoots and publish` : `Added ${r.added} photos to the photoshoot “${name}”`); }
         catch (e) { toast.error(`Could not make a photoshoot from “${name}”: ${(e as Error).message}`); }
@@ -1146,8 +1152,8 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
           <option value="all">All photos</option>
           {folders.length > 0 && <optgroup label="Folders">{folders.map((f) => <option key={f.name} value={`folder:${f.name}`}>{f.name} ({f.items.length})</option>)}</optgroup>}
           {allTags.length > 0 && <optgroup label="Labels">{allTags.map((t) => <option key={t} value={`tag:${t}`}>{t}</option>)}</optgroup>}
-          <optgroup label="Category">{photoCats.map((c) => <option key={c.slug} value={`cat:${c.slug}`}>{c.title}</option>)}</optgroup>
-          {photoCats.map((c) => (
+          <optgroup label="Category">{photoCategories.map((c) => <option key={c.slug} value={`cat:${c.slug}`}>{c.title}</option>)}</optgroup>
+          {photoCategories.map((c) => (
             <optgroup key={c.slug} label={`Photoshoot — ${c.title}`}>
               {shoots.filter((s) => s.category === c.slug).map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
             </optgroup>
@@ -1165,6 +1171,10 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
           + Upload folder
           <input type="file" multiple className="hidden" disabled={busy} {...pickFolder} onChange={(e) => { upload(filesFromInput(e.target.files)); e.target.value = ""; }} />
         </label>
+        <select className="meta rounded-full border border-border bg-transparent px-4 py-2 text-paper/85 outline-none" value={shootCat} onChange={(e) => setShootCat(e.target.value)} title="A folder you upload becomes a draft photoshoot in this category" aria-label="Category for photoshoots made from folders">
+          {photoCategories.map((c) => <option key={c.slug} value={c.slug} className="bg-background">Folder → {c.title}</option>)}
+          <option value="" className="bg-background">Folder → no photoshoot</option>
+        </select>
         <span className="meta text-muted-foreground">{progress ?? `${shown.length} photos · drag photos or folders here to upload`}</span>
         {uploads.length > 0 && (
           <span className="flex min-w-52 flex-1 items-center gap-3">
@@ -1215,7 +1225,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
           <span className="text-lg text-paper">📁 {inFolder}</span>
           <span className="meta text-muted-foreground">{shown.length} photos</span>
           <button className={btn} onClick={() => renameFolder(inFolder)}>Rename</button>
-          <button className={btn} disabled={busy} onClick={() => makeShoot(inFolder)} title="Make a draft photoshoot from this folder (or add its new photos to it)">Make photoshoot</button>
+          <button className={btn} disabled={busy} onClick={() => makeShoot(inFolder)} title="Make a draft photoshoot from this folder (or add its new photos to it)">Make photoshoot{shootCat ? ` in ${catTitle(shootCat)}` : ""}</button>
         </div>
       ) : folders.length > 0 && (
         <div className="mb-5">

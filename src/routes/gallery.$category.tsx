@@ -3,7 +3,7 @@ import { withLang } from "@/lib/seo";
 import { useEffect } from "react";
 import { VideoGallery } from "@/components/Gallery";
 import { CollapseIcon, GlassPage, ShootCard } from "@/components/ArchiveParts";
-import { getCategory, internalCategories } from "@/content/categories";
+import { ensureCategories, getCategory, internalCategories } from "@/content/categories";
 import { getArchiveShoots } from "@/lib/portfolio.functions";
 import { usePhotoAlt } from "@/lib/alt";
 import { FRAMES, useCategoryTitle, useI18n } from "@/lib/i18n";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 /** Archive: every shoot of a category, folded into small covers; a shoot opens on its own page. */
 export const Route = createFileRoute("/gallery/$category")({
   loader: async ({ params }) => {
+    await ensureCategories();
     const c = getCategory(params.category);
     if (!c) throw notFound();
     const shoots = c.videos.length ? [] : await getArchiveShoots({ data: { category: c.slug } });

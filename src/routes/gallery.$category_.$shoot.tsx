@@ -4,7 +4,7 @@ import { withLang } from "@/lib/seo";
 import { useEffect } from "react";
 import { CollapseIcon, GlassPage, PhotoTile } from "@/components/ArchiveParts";
 import { originOf, useLightbox } from "@/components/Lightbox";
-import { getCategory } from "@/content/categories";
+import { ensureCategories, getCategory } from "@/content/categories";
 import { getPublishedShoot } from "@/lib/portfolio.functions";
 import { usePhotoAlt } from "@/lib/alt";
 import { FRAMES, useCategoryTitle, useI18n } from "@/lib/i18n";
@@ -12,6 +12,7 @@ import { FRAMES, useCategoryTitle, useI18n } from "@/lib/i18n";
 /** One shoot from the Archive, unfolded on its own full-screen glass page. */
 export const Route = createFileRoute("/gallery/$category_/$shoot")({
   loader: async ({ params }) => {
+    await ensureCategories();
     const c = getCategory(params.category);
     if (!c) throw notFound();
     const s = await getPublishedShoot({ data: { id: params.shoot } });

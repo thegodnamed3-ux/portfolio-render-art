@@ -4,12 +4,13 @@ import { SessionGrid, VideoGallery } from "@/components/Gallery";
 import { useEffect } from "react";
 import { usePortfolio } from "@/components/PortfolioOverlay";
 import { SiteNav } from "@/components/SiteNav";
-import { getCategory, internalCategories } from "@/content/categories";
+import { ensureCategories, getCategory, internalCategories } from "@/content/categories";
 import { getPublishedSessions } from "@/lib/portfolio.functions";
 import { FILMS, FRAMES, useCategoryTitle, useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/$category")({
   loader: async ({ params }) => {
+    await ensureCategories();
     const c = getCategory(params.category);
     if (!c) throw notFound();
     const sessions = c.videos.length ? [] : await getPublishedSessions({ data: { category: c.slug } });

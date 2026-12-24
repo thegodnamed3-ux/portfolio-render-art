@@ -565,6 +565,14 @@ function Tile({ f, mark, onOpen, onFavorite, onNote, onDownload }: {
 function FolderBar({ items }: { items: { id: string; label: string; count: number }[] }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
   const bar = useRef<HTMLDivElement>(null);
+  // While the page glides to a tapped folder, the folders it passes must not take the highlight (that blinked).
+  const gliding = useRef(false);
+  useEffect(() => {
+    let t = 0;
+    const onScroll = () => { if (!gliding.current) return; window.clearTimeout(t); t = window.setTimeout(() => { gliding.current = false; }, 160); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); window.clearTimeout(t); };
+  }, []);
   useEffect(() => {
     const els = items.map((i) => document.getElementById(i.id)).filter((e): e is HTMLElement => !!e);
     if (!els.length || typeof IntersectionObserver === "undefined") return;
@@ -573,7 +581,7 @@ function FolderBar({ items }: { items: { id: string; label: string; count: numbe
       entries.forEach((e) => seen.set(e.target.id, e.isIntersecting ? e.boundingClientRect.top : Infinity));
       // The folder whose top is closest to (and not far below) the bar counts as the one being looked at.
       const visible = [...seen].filter(([, top]) => top !== Infinity).sort((a, b) => Math.abs(a[1] - 90) - Math.abs(b[1] - 90));
-      if (visible[0]) setActive(visible[0][0]);
+      if (visible[0] && !gliding.current) setActive(visible[0][0]);
     }, { rootMargin: "-80px 0px -45% 0px", threshold: [0, 0.01] });
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
@@ -581,6 +589,7 @@ function FolderBar({ items }: { items: { id: string; label: string; count: numbe
   }, [items.map((i) => i.id).join()]);
   const go = (id: string) => {
     setActive(id);
+    gliding.current = true;
     const el = document.getElementById(id);
     if (!el) return;
     // Land just below the bar, however many rows of buttons it has.
@@ -593,7 +602,7 @@ function FolderBar({ items }: { items: { id: string; label: string; count: numbe
       <div ref={bar} role="navigation" aria-label="Folders" className="flex max-w-full flex-wrap gap-1 rounded-[22px] border border-white/15 bg-black/45 p-1 shadow-[0_6px_24px_rgb(0_0_0/0.35)] backdrop-blur-xl">
         {items.map((i) => (
           <button key={i.id} type="button" data-id={i.id} onClick={() => go(i.id)} aria-current={active === i.id ? "true" : undefined}
-            className={cn("max-w-[44vw] truncate whitespace-nowrap rounded-full px-3 py-1.5 text-[0.625rem] uppercase tracking-[0.12em] transition-colors duration-200 sm:max-w-none sm:px-4 sm:py-2 sm:text-[0.6875rem] sm:tracking-[0.14em]", active === i.id ? "bg-white text-black" : "text-white/80 hover:bg-white/10 hover:text-white")}>
+            className={cn("max-w-[44vw] truncate [-webkit-tap-highlight-color:transparent] whitespace-nowrap rounded-full px-3 py-1.5 text-[0.625rem] uppercase tracking-[0.12em] transition-colors duration-200 sm:max-w-none sm:px-4 sm:py-2 sm:text-[0.6875rem] sm:tracking-[0.14em]", active === i.id ? "bg-white text-black" : "text-white/80 hover:bg-white/10 hover:text-white")}>
             {i.label} <span className={active === i.id ? "text-black/50" : "text-white/45"}>{i.count}</span>
           </button>
         ))}

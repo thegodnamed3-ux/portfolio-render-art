@@ -10,12 +10,15 @@ let slideTimer = 0;
 export function slideIn() {
   const root = document.documentElement;
   root.classList.add('slide-in');
+  // The page smooth-scrolls in-page links; while changing pages the jump to the top must be instant.
+  root.style.scrollBehavior = 'auto';
   // Only this page change runs as a View Transition; Back/Forward and swipes stay instant.
   const router = routerOf();
   if (router) router.options.defaultViewTransition = true;
   window.clearTimeout(slideTimer);
   slideTimer = window.setTimeout(() => {
     root.classList.remove("slide-in");
+    root.style.scrollBehavior = "";
     if (router) router.options.defaultViewTransition = false;
   }, 1400);
 }

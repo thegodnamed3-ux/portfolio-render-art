@@ -9,6 +9,8 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // A new page starts at its top at once: no visible glide up from where the last page was scrolled.
+    scrollRestorationBehavior: "instant",
     defaultPreloadStaleTime: 0,
     // Off by default so Back/Forward and Safari's edge swipe change pages instantly; a link click
     // switches the View Transition on for that one page change (slideIn in src/lib/slide.ts).

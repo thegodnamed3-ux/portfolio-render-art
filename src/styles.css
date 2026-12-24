@@ -467,9 +467,7 @@ html:not(.slide-in)::view-transition-old(root), html:not(.slide-in)::view-transi
 #splash { display: none; }
 html[data-splash] #splash {
   display: grid; place-items: center; position: fixed; inset: 0; z-index: 300;
-  /* Deep wine leaning brown (same as the link preview). Painted as an image, not a background colour:
-     Safari tints its top and bottom bars from fixed backgrounds and kept the wine there after the intro. */
-  background: linear-gradient(#280d0e, #280d0e); transition: opacity .8s cubic-bezier(.4, 0, .2, 1);
+  background: oklch(0.178 0 0); transition: opacity .8s cubic-bezier(.4, 0, .2, 1);
 }
 html[data-splash="on"] body { overflow: hidden; }
 html[data-splash="out"] #splash { opacity: 0; pointer-events: none; }

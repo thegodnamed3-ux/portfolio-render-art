@@ -24,12 +24,10 @@ export const getPublishedSessions = createServerFn({ method: "GET" })
   .inputValidator((input: { category: string }) => input)
   .handler(async ({ data }): Promise<Session[]> => {
     const sb = publicClient();
-    const { data: shoots, error } = await sb
-      .from("photoshoots")
-      .select("id, category, title, album, cover_media_id, photoshoot_images(position, media(id, sm, src, full_src, w, h))")
-      .eq("category", data.category)
-      .eq("status", "published")
-      .order("sort_order");
+    const q = () => sb.from("photoshoots").select("id, category, title, album, cover_media_id, photoshoot_images(position, media(id, sm, src, full_src, w, h))").eq("status", "published").order("sort_order");
+    // Its own category or "also show in" (migration 0036); without that column, its own category only.
+    let { data: shoots, error } = await q().or(`category.eq.${data.category},also_in.cs.{${data.category}}`);
+    if (error) ({ data: shoots, error } = await q().eq("category", data.category));
     if (error) {
       console.error("getPublishedSessions", error);
       return [];
@@ -57,12 +55,9 @@ export const getArchiveShoots = createServerFn({ method: "GET" })
   .inputValidator((input: { category: string }) => input)
   .handler(async ({ data }) => {
     const sb = publicClient();
-    const { data: shoots, error } = await sb
-      .from("photoshoots")
-      .select("id, title, cover_media_id, photoshoot_images(count)")
-      .eq("category", data.category)
-      .eq("status", "published")
-      .order("sort_order");
+    const q = () => sb.from("photoshoots").select("id, title, cover_media_id, photoshoot_images(count)").eq("status", "published").order("sort_order");
+    let { data: shoots, error } = await q().or(`category.eq.${data.category},also_in.cs.{${data.category}}`);
+    if (error) ({ data: shoots, error } = await q().eq("category", data.category));
     if (error || !shoots) {
       console.error("getArchiveShoots", error);
       return [];
@@ -108,7 +103,9 @@ export const getPublishedShoot = createServerFn({ method: "GET" })
     // Place and year (migration 0026); read separately so the page works before it is applied.
     const extra = await sb.from("photoshoots").select("location, year").eq("id", s.id).maybeSingle();
     const ex = (extra.error ? null : extra.data) as { location: string | null; year: number | null } | null;
-    return { id: s.id, category: s.category, album: s.album ?? s.title, title: s.title, cover: images[0]!, images, count: images.length, location: ex?.location ?? null, year: ex?.year ?? null };
+    const also = await sb.from("photoshoots").select("also_in" as never).eq("id", s.id).maybeSingle();
+    const alsoIn = ((also.error ? null : (also.data as { also_in?: string[] } | null)?.also_in) ?? []) as string[];
+    return { id: s.id, category: s.category, album: s.album ?? s.title, title: s.title, cover: images[0]!, images, count: images.length, location: ex?.location ?? null, year: ex?.year ?? null, alsoIn };
   });
 
 /** One-time import of the photos originally taken from Wfolio, grouped by album as private drafts. */

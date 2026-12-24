@@ -16,7 +16,7 @@ export const Route = createFileRoute("/gallery/$category_/$shoot")({
     const c = getCategory(params.category);
     if (!c) throw notFound();
     const s = await getPublishedShoot({ data: { id: params.shoot } });
-    if (!s || s.category !== c.slug) throw notFound();
+    if (!s || (s.category !== c.slug && !(s.alsoIn ?? []).includes(c.slug))) throw notFound();
     return { slug: c.slug, shoot: { id: s.id, title: s.title, photos: s.images, cover: s.cover.sm ?? s.cover.src, location: s.location, year: s.year } };
   },
   head: (ctx) => {

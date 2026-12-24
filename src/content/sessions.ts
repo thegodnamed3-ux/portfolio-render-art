@@ -4,6 +4,8 @@ import type { GalleryPhoto } from "./types";
 export type Session = {
   id: string;
   category: string;
+  /** Other categories this shoot is also shown in (Studio → shoot → "Also show in"). */
+  alsoIn?: string[];
   /** Original Wfolio album name */
   album: string;
   title: string;

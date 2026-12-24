@@ -93,6 +93,8 @@ function Overlay({ initial, onClose }: { initial: string; onClose: () => void })
     const t = setTimeout(() => { if (!scrolled && !selected) { demoed.current = true; setDemo(true); } }, 900);
     return () => clearTimeout(t);
   }, [reduce, isVideo, sessions, scrolled, selected]);
+  // The tap hint plays once, then the card settles back.
+  useEffect(() => { if (!demo) return; const t = setTimeout(() => setDemo(false), 3000); return () => clearTimeout(t); }, [demo]);
   const onScroll = () => {
     if ((scroller.current?.scrollTop ?? 0) > 16 && !scrolled) { setScrolled(true); setDemo(false); if (guide) dismissGuide(); }
   };
@@ -264,10 +266,11 @@ function StackPreview({ s, eager, demo, count }: { s: Session; eager: boolean; d
             <img src={p.sm} alt="" loading="lazy" className={`h-full w-full object-cover transition-[filter] duration-500 ${demo ? "brightness-[0.9]" : "brightness-[0.72]"}`} />
           </div>
         ))}
+        {/* Hint on the first card: a tap (press + ripple), since a cover opens with a tap. */}
         <motion.div
           className="absolute inset-0 z-10"
-          animate={demo ? { x: [0, 18, 0] } : { x: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut", times: [0, 0.45, 1] }}
+          animate={demo ? { scale: [1, 1, 0.95, 1] } : { scale: 1 }}
+          transition={{ duration: 0.9, ease: "easeOut", times: [0, 0.3, 0.5, 1] }}
         >
         <div className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal shadow-[0_18px_40px_-18px_oklch(0_0_0/0.9)] ring-1 ring-paper/10 transition-transform duration-500 group-hover:-translate-x-1 group-hover:-translate-y-1">
           {/* Small screens load the light copy: dozens of full-size covers could run a phone out of memory. */}
@@ -277,6 +280,14 @@ function StackPreview({ s, eager, demo, count }: { s: Session; eager: boolean; d
             <svg viewBox="0 0 16 16" aria-hidden className="size-3 fill-none stroke-current" strokeWidth="1.4"><rect x="2" y="4.5" width="9" height="9" rx="1.5" /><path d="M5 2.5h7.5A1.5 1.5 0 0 1 14 4v7.5" /></svg>
             {count}
           </span>
+          {demo && (
+            <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
+              <motion.span className="block size-14 rounded-full border-2 border-paper/90 bg-paper/25"
+                initial={{ scale: 0.6, opacity: 0 }}
+                animate={{ scale: [0.6, 0.6, 1.6], opacity: [0, 0.95, 0] }}
+                transition={{ duration: 1.1, ease: "easeOut", times: [0, 0.35, 1], repeat: 1, repeatDelay: 0.5 }} />
+            </span>
+          )}
         </div>
         </motion.div>
       </div>

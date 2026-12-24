@@ -26,7 +26,7 @@ export function UploadDock() {
             <li key={i.id} className={`is-${i.status}`}>
               <span className="upload-dock-thumb">{i.preview && <img src={i.preview} alt="" />}</span>
               <span className="upload-dock-name">{i.name}<small>{i.status === "uploading" ? `${mb(i.loaded)} / ${mb(i.size)}` : i.status === "saving" ? "saving…" : i.status === "waiting" ? "waiting" : i.status === "done" ? "done" : i.note ?? i.status}</small></span>
-              <span className="upload-dock-pct">{i.status === "done" ? "✓" : i.status === "failed" ? "!" : i.status === "skipped" ? "=" : `${Math.round((i.loaded / (i.size || 1)) * 100)}%`}</span>
+              <span className="upload-dock-pct">{i.status === "done" ? "✓" : i.status === "failed" ? "×" : i.status === "skipped" ? "=" : `${Math.round((i.loaded / (i.size || 1)) * 100)}%`}</span>
             </li>
           ))}
         </ul>

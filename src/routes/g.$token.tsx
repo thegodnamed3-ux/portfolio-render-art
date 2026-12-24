@@ -590,6 +590,8 @@ function FolderBar({ items }: { items: { id: string; label: string; count: numbe
   const go = (id: string) => {
     setActive(id);
     gliding.current = true;
+    // Already there (no scrolling happens): let the highlight follow scrolling again soon.
+    window.setTimeout(() => { if (Math.abs((document.getElementById(id)?.getBoundingClientRect().top ?? 0) - ((bar.current?.offsetHeight ?? 0) + 28)) < 4) gliding.current = false; }, 400);
     const el = document.getElementById(id);
     if (!el) return;
     // Land just below the bar, however many rows of buttons it has.

@@ -84,6 +84,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Photography, film & visual storytelling, made in Tallinn." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      // Default link preview for every page (client gallery links included): the logo on dark. Pages with their own picture override it.
+      { property: "og:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=1" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=1" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

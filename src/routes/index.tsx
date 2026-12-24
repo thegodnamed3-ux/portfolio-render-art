@@ -32,8 +32,12 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Gor Arsakjan — photographer and videographer in Tallinn. Portraits, couples, commercial, automotive and real estate shoots across Estonia." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:image", content: loaderData?.hero?.[0]?.src ?? photos[10]!.src },
-      { name: "twitter:image", content: loaderData?.hero?.[0]?.src ?? photos[10]!.src },
+      // Link previews show the Gor Arsakjan logo on dark, not a photo.
+      { property: "og:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=1" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Gor Arsakjan" },
+      { name: "twitter:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=1" },
     ],
     // What Google reads about the business: who, where, how to reach, and the approved reviews.
     scripts: [{ type: "application/ld+json", children: JSON.stringify(businessSchema(loaderData?.hero?.[0]?.src ?? photos[10]!.src, loaderData?.reviews ?? [])) }],

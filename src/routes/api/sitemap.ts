@@ -9,7 +9,7 @@ export const Route = createFileRoute("/api/sitemap")({
         const origin = new URL(request.url).origin;
         await ensureCategories();
         const categories = internalCategories;
-        const paths: { p: string; mod?: string }[] = ["", "privacy", ...categories.flatMap((c) => [c.slug, `gallery/${c.slug}`])].map((p) => ({ p }));
+        const paths: { p: string; mod?: string }[] = ["", "privacy", ...categories.map((c) => c.slug)].map((p) => ({ p }));
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { data } = await supabaseAdmin.from("photoshoots").select("id, category, updated_at").eq("status", "published");
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/api/sitemap")({
             if (!latest.get(s.category) || s.updated_at > latest.get(s.category)!) latest.set(s.category, s.updated_at);
           });
           // An archive page changes whenever one of its shoots does.
-          paths.forEach((x) => { const cat = x.p.startsWith("gallery/") && x.p.split("/").length === 2 ? x.p.split("/")[1]! : null; const m = cat ? latest.get(cat) : undefined; if (m) x.mod = m; });
+          paths.forEach((x) => { const cat = !x.p.includes("/") && x.p && x.p !== "privacy" ? x.p : null; const m = cat ? latest.get(cat) : undefined; if (m) x.mod = m; });
         } catch { /* main pages only */ }
         // Every page is listed in English and Estonian, each pointing at its translations (hreflang), so Google can show the Estonian page to searches in Estonia.
         const loc = (p: string, l: string) => `${origin}/${p}${l === "en" ? "" : `${p.includes("?") ? "&" : "?"}lang=${l}`}`;

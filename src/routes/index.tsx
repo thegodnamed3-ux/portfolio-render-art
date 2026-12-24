@@ -6,7 +6,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Frame } from "@/components/Frame";
 import { cn } from "@/lib/utils";
-import { usePortfolio } from "@/components/PortfolioOverlay";
 import { ContactSection } from "@/components/ContactSection";
 import { useLightbox } from "@/components/Lightbox";
 import { SiteNav } from "@/components/SiteNav";
@@ -33,11 +32,11 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       // Link previews show the Gor Arsakjan logo on dark, not a photo.
-      { property: "og:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=7" },
+      { property: "og:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=8" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Gor Arsakjan" },
-      { name: "twitter:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=7" },
+      { name: "twitter:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=8" },
     ],
     // What Google reads about the business: who, where, how to reach, and the approved reviews.
     scripts: [{ type: "application/ld+json", children: JSON.stringify(businessSchema(loaderData?.hero?.[0]?.src ?? photos[10]!.src, loaderData?.reviews ?? [])) }],
@@ -165,7 +164,6 @@ function DisciplineRow({ c, n }: { c: Category; n: string }) {
       <span className="meta text-ink-muted">{n}</span>
     </>
   );
-  const { openPortfolio } = usePortfolio();
   const cls = "group flex items-baseline justify-between py-5 md:py-7";
 
   return c.external ? (
@@ -179,9 +177,9 @@ function DisciplineRow({ c, n }: { c: Category; n: string }) {
       {inner}
     </a>
   ) : (
-    <a href={`/${c.slug}`} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); openPortfolio(c.slug); }} className={cls}>
+    <Link to="/$category" params={{ category: c.slug }} className={cls}>
       {inner}
-    </a>
+    </Link>
   );
 }
 

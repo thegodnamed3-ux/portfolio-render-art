@@ -112,7 +112,7 @@ export function SiteNav() {
                 );
                 const cls = "flex items-baseline justify-between py-5 text-paper";
                 return l.hash === ARCHIVE
-                  ? <Link to="/gallery/$category" params={{ category: archiveSlug() }} onClick={() => setMenu(false)} className={cls} tabIndex={menu ? 0 : -1}>{inner}</Link>
+                  ? <Link to="/$category" params={{ category: archiveSlug() }} onClick={() => setMenu(false)} className={cls} tabIndex={menu ? 0 : -1}>{inner}</Link>
                   : <Link to="/" hash={l.hash} onClick={(e) => glideAfterClose(e, l.hash, () => setMenu(false))} className={cls} tabIndex={menu ? 0 : -1}>{inner}</Link>;
               })()}
             </li>
@@ -173,7 +173,7 @@ function DockMenu({ light, pathname }: { light: boolean; pathname: string }) {
       </>
     );
     return l.hash === ARCHIVE
-      ? <Link to="/gallery/$category" params={{ category: archiveSlug() }} onClick={() => setOpen(false)} className={cls}>{label}</Link>
+      ? <Link to="/$category" params={{ category: archiveSlug() }} onClick={() => setOpen(false)} className={cls}>{label}</Link>
       : <Link to="/" hash={l.hash} onClick={(e) => glideAfterClose(e, l.hash, () => setOpen(false))} className={cls}>{label}</Link>;
   };
 

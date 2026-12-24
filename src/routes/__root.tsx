@@ -82,15 +82,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // Browser bars follow the page, never the wine of the intro.
+      { name: "theme-color", content: "#161616" },
       { title: "Gor Arsakjan — Photography & film in Tallinn" },
       { name: "description", content: "Photography, film & visual storytelling, made in Tallinn." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       // Default link preview for every page (client gallery links included): the logo on dark. Pages with their own picture override it.
-      { property: "og:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=8" },
+      { property: "og:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=9" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { name: "twitter:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=8" },
+      { name: "twitter:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=9" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, BarChart3, DatabaseBackup, Images, Inbox, Layers, LayoutTemplate, LogOut, MessageSquareQuote, Send, Settings2, Tags, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, BarChart3, DatabaseBackup, Images, Inbox, Layers, LayoutTemplate, LogOut, MessageSquareQuote, Send, Settings2, Tags, Eye, EyeOff, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -597,6 +597,13 @@ function ShootsTab({ cat, setCat, shoots, links, media, selected, setSelected, r
                         <p className="meta text-muted-foreground">{String(count).padStart(2, "0")} frames</p>
                       </div>
                       <StatusPill status={s.status} />
+                      {/* Show / hide on the website without opening the shoot. */}
+                      <span role="button" tabIndex={0} title={s.status === "published" ? "Hide from the website" : "Show on the website"} aria-label={s.status === "published" ? "Hide from the website" : "Show on the website"}
+                        className="grid size-8 shrink-0 place-items-center rounded-full border border-border text-paper/80 hover:border-paper/60 hover:text-paper"
+                        onClick={async (ev) => { ev.stopPropagation(); const next = s.status === "published" ? "draft" : "published"; const { error } = await supabase.from("photoshoots").update({ status: next }).eq("id", s.id); if (error) toast.error(error.message); else { toast.success(next === "published" ? "Shown on the website" : "Hidden from the website"); refresh(); } }}
+                        onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); (ev.currentTarget as HTMLElement).click(); } }}>
+                        {s.status === "published" ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
+                      </span>
                     </button>
                   </SortableRow>
                 );
@@ -757,8 +764,9 @@ function ShootEditor({ shoot, shoots, links, byId, refresh, onClose, onSelect }:
             <button className={btn} disabled={busy || !dirty} onClick={() => save()}>Save draft</button>
             <button className={btn} disabled={!ordered.length} onClick={preview}>Preview</button>
             {shoot.status === "published"
-              ? <button className={btn} disabled={busy} onClick={() => save("draft")}>Unpublish</button>
-              : <button className={btnPrimary} disabled={busy || !ordered.length} onClick={() => save("published")}>Publish</button>}
+              ? <button className={btn} disabled={busy} onClick={() => save("draft")}><EyeOff className="size-3.5" />Hide from site</button>
+              : <button className={btnPrimary} disabled={busy || !ordered.length} onClick={() => save("published")}><Eye className="size-3.5" />Show on site</button>}
+            {shoot.status === "published" && <a className={btn} href={`/gallery/${shoot.category}/${shoot.id}`} target="_blank" rel="noreferrer"><ArrowUpRight className="size-3.5" />Open on site</a>}
             <button className={btn} disabled={busy} onClick={duplicate}>Duplicate</button>
             <button className={cn(btn, "text-destructive hover:border-destructive")} disabled={busy} onClick={() => setConfirmDelete(true)}>Delete</button>
           </div>

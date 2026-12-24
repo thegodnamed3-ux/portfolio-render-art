@@ -8,7 +8,7 @@ const btn = "meta inline-flex items-center justify-center gap-2 rounded-full bor
 const btnPrimary = "meta inline-flex items-center justify-center gap-2 rounded-full bg-paper px-4 py-2 text-ink transition-opacity hover:opacity-90 disabled:opacity-40";
 const field = "w-full rounded-full border border-border bg-transparent px-4 py-2 text-sm text-paper outline-none focus:border-paper/60";
 /** Addresses the site already uses: a category cannot take them. */
-const RESERVED = new Set(["admin", "auth", "gallery", "links", "privacy", "g", "c", "api", "sitemap", "robots"]);
+const RESERVED = new Set(["admin", "auth", "gallery", "links", "privacy", "g", "c", "api", "lab", "sitemap", "robots"]);
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 
 type Row = SiteCategory & { fresh?: boolean };

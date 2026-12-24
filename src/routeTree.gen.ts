@@ -21,7 +21,9 @@ import { Route as ApiTelegramRouteImport } from './routes/api/telegram'
 import { Route as CTokenRouteImport } from './routes/c.$token'
 import { Route as GTokenRouteImport } from './routes/g.$token'
 import { Route as GalleryCategoryRouteImport } from './routes/gallery.$category'
+import { Route as LabCategoryRouteImport } from './routes/lab.$category'
 import { Route as GalleryCategoryShootRouteImport } from './routes/gallery.$category_.$shoot'
+import { Route as LabCategoryShootRouteImport } from './routes/lab.$category_.$shoot'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,9 +84,19 @@ const GalleryCategoryRoute = GalleryCategoryRouteImport.update({
   path: '/gallery/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabCategoryRoute = LabCategoryRouteImport.update({
+  id: '/lab/$category',
+  path: '/lab/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GalleryCategoryShootRoute = GalleryCategoryShootRouteImport.update({
   id: '/gallery/$category_/$shoot',
   path: '/gallery/$category/$shoot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabCategoryShootRoute = LabCategoryShootRouteImport.update({
+  id: '/lab/$category_/$shoot',
+  path: '/lab/$category/$shoot',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -100,7 +112,9 @@ export interface FileRoutesByFullPath {
   '/c/$token': typeof CTokenRoute
   '/g/$token': typeof GTokenRoute
   '/gallery/$category': typeof GalleryCategoryRoute
+  '/lab/$category': typeof LabCategoryRoute
   '/gallery/$category/$shoot': typeof GalleryCategoryShootRoute
+  '/lab/$category/$shoot': typeof LabCategoryShootRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -114,7 +128,9 @@ export interface FileRoutesByTo {
   '/c/$token': typeof CTokenRoute
   '/g/$token': typeof GTokenRoute
   '/gallery/$category': typeof GalleryCategoryRoute
+  '/lab/$category': typeof LabCategoryRoute
   '/gallery/$category/$shoot': typeof GalleryCategoryShootRoute
+  '/lab/$category/$shoot': typeof LabCategoryShootRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -130,7 +146,9 @@ export interface FileRoutesById {
   '/c/$token': typeof CTokenRoute
   '/g/$token': typeof GTokenRoute
   '/gallery/$category': typeof GalleryCategoryRoute
+  '/lab/$category': typeof LabCategoryRoute
   '/gallery/$category_/$shoot': typeof GalleryCategoryShootRoute
+  '/lab/$category_/$shoot': typeof LabCategoryShootRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -146,7 +164,9 @@ export interface FileRouteTypes {
     | '/c/$token'
     | '/g/$token'
     | '/gallery/$category'
+    | '/lab/$category'
     | '/gallery/$category/$shoot'
+    | '/lab/$category/$shoot'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -160,7 +180,9 @@ export interface FileRouteTypes {
     | '/c/$token'
     | '/g/$token'
     | '/gallery/$category'
+    | '/lab/$category'
     | '/gallery/$category/$shoot'
+    | '/lab/$category/$shoot'
   id:
     | '__root__'
     | '/'
@@ -175,7 +197,9 @@ export interface FileRouteTypes {
     | '/c/$token'
     | '/g/$token'
     | '/gallery/$category'
+    | '/lab/$category'
     | '/gallery/$category_/$shoot'
+    | '/lab/$category_/$shoot'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -190,7 +214,9 @@ export interface RootRouteChildren {
   CTokenRoute: typeof CTokenRoute
   GTokenRoute: typeof GTokenRoute
   GalleryCategoryRoute: typeof GalleryCategoryRoute
+  LabCategoryRoute: typeof LabCategoryRoute
   GalleryCategoryShootRoute: typeof GalleryCategoryShootRoute
+  LabCategoryShootRoute: typeof LabCategoryShootRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -279,11 +305,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GalleryCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lab/$category': {
+      id: '/lab/$category'
+      path: '/lab/$category'
+      fullPath: '/lab/$category'
+      preLoaderRoute: typeof LabCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gallery/$category_/$shoot': {
       id: '/gallery/$category_/$shoot'
       path: '/gallery/$category/$shoot'
       fullPath: '/gallery/$category/$shoot'
       preLoaderRoute: typeof GalleryCategoryShootRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab/$category_/$shoot': {
+      id: '/lab/$category_/$shoot'
+      path: '/lab/$category/$shoot'
+      fullPath: '/lab/$category/$shoot'
+      preLoaderRoute: typeof LabCategoryShootRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -312,7 +352,9 @@ const rootRouteChildren: RootRouteChildren = {
   CTokenRoute: CTokenRoute,
   GTokenRoute: GTokenRoute,
   GalleryCategoryRoute: GalleryCategoryRoute,
+  LabCategoryRoute: LabCategoryRoute,
   GalleryCategoryShootRoute: GalleryCategoryShootRoute,
+  LabCategoryShootRoute: LabCategoryShootRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

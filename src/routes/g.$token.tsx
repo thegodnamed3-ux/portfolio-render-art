@@ -423,7 +423,7 @@ function Gallery({ d, access }: { d: Delivery; access: AccessKey }) {
                   {titled && <p className="meta mb-3 text-paper/80">{g.folder !== null ? label(g.folder) : "—"} <span className="text-paper/45">· {g.items.length}</span></p>}
                   <div style={{ containerType: "inline-size" }}>
 <ul
-              className="grid grid-flow-row-dense [--cols:4] [--gap:0.25rem] sm:[--gap:0.375rem] md:[--cols:6] lg:[--cols:8]"
+              className="grid grid-flow-row-dense [--cols:3] [--gap:0.25rem] sm:[--cols:4] sm:[--gap:0.375rem] md:[--cols:6] lg:[--cols:8]"
               style={{
                 gridTemplateColumns: "repeat(var(--cols), minmax(0, 1fr))",
                 gridAutoRows: "calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 2 / 3)",
@@ -527,7 +527,7 @@ function Tile({ f, mark, onOpen, onFavorite, onNote, onDownload }: {
           onClick={onFavorite}
           aria-pressed={mark.favorite}
           aria-label={mark.favorite ? `Remove ${f.name} from favourites` : `Add ${f.name} to favourites`}
-          className={cn("tile-btn inline-flex size-9 items-center justify-center rounded-full text-white md:size-8", !mark.favorite && reveal)}
+          className={cn("tile-btn inline-flex size-8 items-center justify-center rounded-full text-white", !mark.favorite && reveal)}
         >
           <HeartIcon filled={mark.favorite} className="size-4" />
         </button>
@@ -536,7 +536,7 @@ function Tile({ f, mark, onOpen, onFavorite, onNote, onDownload }: {
           onClick={onNote}
           aria-label={mark.note ? `Edit note on ${f.name}` : `Add a note to ${f.name}`}
           title={mark.note ?? undefined}
-          className={cn("tile-btn inline-flex size-9 items-center justify-center rounded-full text-white md:size-8", !mark.note && reveal)}
+          className={cn("tile-btn size-8 items-center justify-center rounded-full text-white", mark.note ? "inline-flex" : "hidden md:inline-flex", !mark.note && reveal)}
         >
           <NoteIcon filled={!!mark.note} className="size-4" />
         </button>
@@ -546,7 +546,7 @@ function Tile({ f, mark, onOpen, onFavorite, onNote, onDownload }: {
         download={f.name}
         onClick={onDownload}
         aria-label={`Download ${f.name}`}
-        className={cn("tile-btn absolute bottom-1.5 right-1.5 z-10 inline-flex size-9 items-center justify-center rounded-full text-white md:size-8", reveal)}
+        className={cn("tile-btn absolute bottom-1.5 right-1.5 z-10 inline-flex size-8 items-center justify-center rounded-full text-white", reveal)}
       >
         <DownloadIcon className="size-4" />
       </a>}

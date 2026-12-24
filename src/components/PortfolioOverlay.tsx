@@ -8,6 +8,7 @@ import type { VideoItem } from "@/content/types";
 import { getPublishedSessions } from "@/lib/portfolio.functions";
 import { usePhotoAlt } from "@/lib/alt";
 import { Viewer } from "./Lightbox";
+import { useFadeIn } from "./Frame";
 import { FRAMES, useCategoryTitle, useI18n } from "@/lib/i18n";
 
 /** One fullscreen glass overlay, two states: browse photoshoots → view one. Pages stay mounted underneath. */
@@ -170,7 +171,7 @@ function Overlay({ initial, onClose }: { initial: string; onClose: () => void })
                   ))
                 : sessions?.map((s, i) => (
                     <Cover key={s.id} i={i} title={s.title} meta={`${String(s.count).padStart(2, "0")} ${p(s.count, FRAMES)}`} onSelect={() => setSelected({ kind: "shoot", s })}>
-                      <StackPreview s={s} eager={i < 4} demo={demo && i === 0} count={`${s.count}`} />
+                      <StackPreview s={s} eager={i < 6} demo={demo && i === 0} count={`${s.count}`} />
                     </Cover>
                   ))}
             </div>
@@ -257,13 +258,15 @@ function StackPreview({ s, eager, demo, count }: { s: Session; eager: boolean; d
   const alt = usePhotoAlt()(s.category, s.title);
   const under = s.images.slice(1, 3);
   // Cards underneath peek out at the top-right, a little turned, so a cover reads as a set of photos.
-  const peek = [{ x: 5, y: -5, r: 1.2 }, { x: 10, y: -10, r: 2.4 }];
+  const peek = [{ x: 5, y: -5, r: 0 }, { x: 10, y: -10, r: 0 }];
+  // Nothing dark flashes while photos load: the stack fades in once its cover is there.
+  const fade = useFadeIn();
   return (
-    <div className="pr-[13px] pt-[12px]">
+    <div className={`pr-[13px] pt-[12px] transition-opacity duration-500 ease-out ${fade.loaded ? "opacity-100" : "opacity-0"}`}>
       <div className="relative" style={{ aspectRatio: `${s.cover.w} / ${s.cover.h}` }}>
         {under.map((p, k) => (
-          <div key={k} aria-hidden className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal shadow-[0_0_0_1px_rgb(0_0_0/0.55),0_4px_14px_-6px_rgb(0_0_0/0.8)] ring-1 ring-inset ring-paper/45 transition-transform duration-500 group-hover:translate-x-1" style={{ transform: `translate(${peek[k]!.x}px, ${peek[k]!.y}px) rotate(${peek[k]!.r}deg)`, zIndex: 2 - k, transformOrigin: "bottom left" }}>
-            <img src={p.sm} alt="" loading="lazy" className={`h-full w-full object-cover transition-[filter] duration-500 ${demo ? "brightness-[0.8]" : "brightness-[0.6]"}`} />
+          <div key={k} aria-hidden className="absolute inset-0 overflow-hidden rounded-[12px] shadow-[0_0_0_1px_rgb(0_0_0/0.3),0_4px_14px_-8px_rgb(0_0_0/0.6)] ring-1 ring-inset ring-paper/20 transition-transform duration-500 group-hover:translate-x-1" style={{ transform: `translate(${peek[k]!.x}px, ${peek[k]!.y}px) rotate(${peek[k]!.r}deg)`, zIndex: 2 - k, transformOrigin: "bottom left" }}>
+            <img src={p.sm} alt="" loading="lazy" className={`h-full w-full object-cover transition-[filter] duration-500 ${demo ? "brightness-[0.85]" : "brightness-[0.68]"}`} />
           </div>
         ))}
         {/* Hint on the first card: a tap (press + ripple), since a cover opens with a tap. */}
@@ -272,9 +275,9 @@ function StackPreview({ s, eager, demo, count }: { s: Session; eager: boolean; d
           animate={demo ? { scale: [1, 1, 0.95, 1] } : { scale: 1 }}
           transition={{ duration: 0.9, ease: "easeOut", times: [0, 0.3, 0.5, 1] }}
         >
-        <div className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal shadow-[0_0_0_1px_rgb(0_0_0/0.6),0_18px_40px_-18px_oklch(0_0_0/0.9)] ring-1 ring-inset ring-paper/20 transition-transform duration-500 group-hover:-translate-x-1 group-hover:-translate-y-1">
+        <div className="absolute inset-0 overflow-hidden rounded-[12px] shadow-[0_0_0_1px_rgb(0_0_0/0.3),0_18px_40px_-18px_oklch(0_0_0/0.9)] ring-1 ring-inset ring-paper/10 transition-transform duration-500 group-hover:-translate-x-1 group-hover:-translate-y-1">
           {/* Small screens load the light copy: dozens of full-size covers could run a phone out of memory. */}
-          <img src={s.cover.sm} srcSet={`${s.cover.sm} 600w, ${s.cover.src} 1240w`} sizes="(min-width: 768px) 30vw, 46vw" alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />
+          <img src={s.cover.sm} srcSet={`${s.cover.sm} 600w, ${s.cover.src} 1240w`} sizes="(min-width: 768px) 30vw, 46vw" alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" ref={fade.ref} onLoad={fade.onLoad} onError={fade.onError} className="h-full w-full object-cover" />
           {/* How many photos are inside. */}
           <span className="meta absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-viewer/70 px-2.5 py-1 text-[0.625rem] text-paper backdrop-blur-sm">
             <svg viewBox="0 0 16 16" aria-hidden className="size-3 fill-none stroke-current" strokeWidth="1.4"><rect x="2" y="4.5" width="9" height="9" rx="1.5" /><path d="M5 2.5h7.5A1.5 1.5 0 0 1 14 4v7.5" /></svg>

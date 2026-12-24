@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { clearFinished, useUploads } from "@/lib/upload-queue";
+import { clearFinished, retryFailed, useUploads } from "@/lib/upload-queue";
 
 const mb = (n: number) => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + " MB";
 
@@ -31,6 +31,7 @@ export function UploadDock() {
           ))}
         </ul>
       )}
+      {!running.length && failed > 0 && <button type="button" className="upload-dock-clear" onClick={retryFailed}>Retry failed ({failed})</button>}
       {!running.length && <button type="button" className="upload-dock-clear" onClick={clearFinished}>Close</button>}
     </div>
   );

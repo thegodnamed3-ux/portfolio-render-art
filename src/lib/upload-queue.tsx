@@ -7,10 +7,12 @@ import { supabase } from "@/integrations/supabase/client";
  * them — the browser warns first). Every file shows live progress in the dock (UploadDock).
  */
 export type UploadItem = { id: string; name: string; size: number; loaded: number; status: "waiting" | "uploading" | "saving" | "done" | "skipped" | "failed"; note?: string; preview?: string };
-type Job = { item: UploadItem; file: File; run: (file: File, progress: (loaded: number) => void) => Promise<"done" | "skipped" | string> };
+type Job = { item: UploadItem; file: File; run: (file: File, progress: (loaded: number) => void) => Promise<"done" | "skipped" | string>; settle?: () => void };
 
 let items: UploadItem[] = [];
 const jobs: Job[] = [];
+/** Failed uploads keep their file and job, so "Retry failed" can send them again. */
+const failedJobs = new Map<string, Job>();
 const listeners = new Set<() => void>();
 const doneHooks = new Set<() => void>();
 let active = 0;
@@ -25,27 +27,43 @@ function pump() {
     active++;
     patch(job.item.id, { status: "uploading" });
     job.run(job.file, (loaded) => patch(job.item.id, { loaded, ...(loaded >= job.item.size ? { status: "saving" } : {}) }))
-      .then((r) => patch(job.item.id, r === "done" ? { status: "done", loaded: job.item.size } : r === "skipped" ? { status: "skipped", note: "already in the library" } : { status: "failed", note: r }))
-      .catch((e) => patch(job.item.id, { status: "failed", note: (e as Error)?.message || "failed" }))
+      .then((r) => { if (r !== "done" && r !== "skipped") failedJobs.set(job.item.id, job); patch(job.item.id, r === "done" ? { status: "done", loaded: job.item.size } : r === "skipped" ? { status: "skipped", note: "already in the library" } : { status: "failed", note: r }); })
+      .catch((e) => { failedJobs.set(job.item.id, job); patch(job.item.id, { status: "failed", note: (e as Error)?.message || "failed" }); })
       .finally(() => {
         active--;
+        job.settle?.();
         if (!jobs.length && !active) doneHooks.forEach((h) => h());
         pump();
       });
   }
 }
 
-export function enqueueUploads(files: File[], run: Job["run"]) {
+/** Queues files; the promise resolves once every one of them has finished (uploaded, skipped or failed). */
+export function enqueueUploads(files: File[], run: Job["run"]): Promise<void> {
+  let left = files.length;
+  let resolve!: () => void;
+  const all = new Promise<void>((r) => { resolve = r; });
+  if (!left) resolve();
+  const settle = () => { if (--left === 0) resolve(); };
   for (const file of files) {
     const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined;
     const item: UploadItem = { id: crypto.randomUUID(), name: file.name, size: file.size, loaded: 0, status: "waiting", ...(preview === undefined ? {} : { preview }) };
     items = [...items, item];
-    jobs.push({ item, file, run });
+    jobs.push({ item, file, run, settle });
   }
   emit();
   pump();
+  return all;
 }
-export const clearFinished = () => { items.filter((i) => i.status !== "waiting" && i.status !== "uploading" && i.status !== "saving").forEach((i) => i.preview && URL.revokeObjectURL(i.preview)); items = items.filter((i) => i.status === "waiting" || i.status === "uploading" || i.status === "saving"); emit(); };
+/** Sends every failed upload again (same file, same destination). */
+export function retryFailed() {
+  const again = [...failedJobs.values()];
+  failedJobs.clear();
+  for (const job of again) { job.settle = undefined; jobs.push(job); patch(job.item.id, { status: "waiting", loaded: 0, note: undefined }); }
+  pump();
+}
+export const clearFinished = () => {
+  failedJobs.clear(); items.filter((i) => i.status !== "waiting" && i.status !== "uploading" && i.status !== "saving").forEach((i) => i.preview && URL.revokeObjectURL(i.preview)); items = items.filter((i) => i.status === "waiting" || i.status === "uploading" || i.status === "saving"); emit(); };
 export const isUploading = () => items.some((i) => i.status === "waiting" || i.status === "uploading" || i.status === "saving");
 /** Called once whenever the queue empties — e.g. to reload the library. */
 export function onUploadsFinished(fn: () => void) { doneHooks.add(fn); return () => { doneHooks.delete(fn); }; }

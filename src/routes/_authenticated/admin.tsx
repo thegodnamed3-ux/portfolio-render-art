@@ -687,7 +687,8 @@ function ShootEditor({ shoot, shoots, links, byId, refresh, onClose, onSelect }:
     if (i !== j) saveOrder(arrayMove(ids, i, j));
   };
 
-  const upload = (input: FileList | null) => {
+  const [dropping, setDropping] = useState(false);
+  const upload = (input: FileList | File[] | null) => {
     // A picked folder can also hold hidden and non-photo files: keep the photos.
     const files = [...(input ?? [])].filter((f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|tiff?|avif)$/i.test(f.name));
     if (!files.length) return;
@@ -729,7 +730,14 @@ function ShootEditor({ shoot, shoots, links, byId, refresh, onClose, onSelect }:
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   return (
-    <section className="min-w-0">
+    <section
+      className="relative min-w-0"
+      // Photos or folders dropped on the open shoot upload straight into it.
+      onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDropping(true); } }}
+      onDragLeave={(e) => { if (e.currentTarget === e.target) setDropping(false); }}
+      onDrop={(e) => { if (!e.dataTransfer.types.includes("Files")) return; e.preventDefault(); setDropping(false); void filesFromDrop(e.dataTransfer).then((list) => upload(list.map((x) => x.file))); }}
+    >
+      {dropping && <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-2xl border border-dashed border-paper/40 bg-viewer/75 text-sm text-paper">Drop photos to add them to “{title || shoot.title}”</div>}
       <button onClick={onClose} className="meta mb-4 text-muted-foreground hover:text-paper lg:hidden">← All photoshoots</button>
       <div className="grid gap-6 md:grid-cols-[1fr_16rem]">
         <div className="space-y-3">
@@ -1044,6 +1052,30 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
     refresh();
   };
 
+  /**
+   * A folder becomes a draft photoshoot named after it, with its photos in upload order and the first as cover.
+   * If a shoot for that folder already exists, only the photos it does not have yet are added.
+   */
+  const shootFromFolder = async (name: string) => {
+    const check = <T,>(r: { error: { message: string } | null; data?: T | null }) => { if (r.error) throw new Error(r.error.message); return r.data as T; };
+    const photos = check<{ id: string; origin_category: string | null }[]>(await supabase.from("media").select("id, origin_category").eq("album", name).order("created_at"));
+    if (!photos.length) return null;
+    const existing = (await supabase.from("photoshoots").select("id").eq("album", name).limit(1)).data?.[0];
+    let id = existing?.id;
+    if (!id) {
+      const category = photos.find((p) => p.origin_category)?.origin_category ?? photoCats[0]!.slug;
+      id = check<{ id: string }>(await supabase.from("photoshoots").insert({ category, title: name, album: name, cover_media_id: photos[0]!.id, status: "draft", sort_order: shoots.filter((s) => s.category === category).length }).select("id").single()).id;
+    }
+    const have = new Set((check<{ media_id: string }[]>(await supabase.from("photoshoot_images").select("media_id").eq("photoshoot_id", id))).map((r) => r.media_id));
+    const add = photos.filter((p) => !have.has(p.id));
+    if (add.length) check(await supabase.from("photoshoot_images").insert(add.map((p, i) => ({ photoshoot_id: id!, media_id: p.id, position: have.size + i }))));
+    return { created: !existing, added: add.length };
+  };
+  const makeShoot = (name: string) => act(async () => {
+    const r = await shootFromFolder(name);
+    if (!r) throw new Error("This folder has no photos yet");
+  }, `Draft photoshoot “${name}” is ready in Photoshoots — pick its category and publish`);
+
   const addTo = (target: string) => act(async () => {
     let to = target;
     if (target === "new") {
@@ -1075,7 +1107,8 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
     const folderOf = new Map(list.map((x) => [x.file, x.folder ?? inFolder]));
     const named = list.find((x) => x.folder)?.folder;
     if (named && !inFolder) setFilter(`folder:${named}`);
-    enqueueUploads(list.map((x) => x.file), async (file, progress) => {
+    const folderNames = [...new Set(list.map((x) => x.folder).filter((f): f is string => !!f))];
+    const batch = enqueueUploads(list.map((x) => x.file), async (file, progress) => {
       if (!file.type.startsWith("image/")) return "not an image";
       const { w, h } = await readSize(file);
       const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
@@ -1087,6 +1120,14 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
       const copies = await webCopies(file, path).catch(() => null);
       const { error } = await supabase.from("media").insert({ sm: copies?.sm ?? url, src: copies?.src ?? url, full_src: url, w, h, storage_path: path, album: folderOf.get(file) ?? null });
       return error ? "could not be saved" : "done";
+    });
+    // Every uploaded folder also becomes a draft photoshoot.
+    if (folderNames.length) void batch.then(async () => {
+      for (const name of folderNames) {
+        try { const r = await shootFromFolder(name); if (r) toast.success(r.created ? `Draft photoshoot “${name}” created — pick its category in Photoshoots and publish` : `Added ${r.added} photos to the photoshoot “${name}”`); }
+        catch (e) { toast.error(`Could not make a photoshoot from “${name}”: ${(e as Error).message}`); }
+      }
+      refresh();
     });
   };
   const uploads = useUploads();
@@ -1174,6 +1215,7 @@ function LibraryTab({ shoots, links, media, refresh }: { shoots: Shoot[]; links:
           <span className="text-lg text-paper">📁 {inFolder}</span>
           <span className="meta text-muted-foreground">{shown.length} photos</span>
           <button className={btn} onClick={() => renameFolder(inFolder)}>Rename</button>
+          <button className={btn} disabled={busy} onClick={() => makeShoot(inFolder)} title="Make a draft photoshoot from this folder (or add its new photos to it)">Make photoshoot</button>
         </div>
       ) : folders.length > 0 && (
         <div className="mb-5">

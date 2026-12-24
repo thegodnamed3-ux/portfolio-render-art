@@ -404,6 +404,7 @@ export type Database = {
       photoshoots: {
         Row: {
           album: string | null
+          also_in: string[]
           category: string
           cover_media_id: string | null
           created_at: string
@@ -422,6 +423,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           album?: string | null
+          also_in?: string[]
           category: string
           cover_media_id?: string | null
           created_at?: string
@@ -439,6 +441,7 @@ export type Database = {
         }
         Update: {
           album?: string | null
+          also_in?: string[]
           category?: string
           cover_media_id?: string | null
           created_at?: string

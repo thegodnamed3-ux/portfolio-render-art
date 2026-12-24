@@ -34,11 +34,9 @@ function LabShoot() {
   const view = (i: number, el: Element) => open(items, i, s.title, { origin: originOf(el) });
   return (
     <main className="min-h-svh bg-[oklch(0.16_0_0)] pb-24 text-paper">
-      <div aria-hidden className="h-24 md:h-28" />
-      <div className="sticky top-[76px] z-30 mx-auto flex max-w-[1400px] px-4 md:px-10">
-        <Link to="/lab/$category" params={{ category: slug }} className="meta rounded-full border border-white/15 bg-black/45 px-4 py-2 text-[0.6875rem] text-white/85 backdrop-blur-xl hover:text-white">← {title(c.slug, c.title)}</Link>
-      </div>
-      <div className="mx-auto max-w-[1400px] px-4 pt-10 md:px-10">
+      <div className="mx-auto max-w-[1400px] px-4 pt-14 md:px-10 md:pt-20">
+        {/* No floating buttons: phones go back with the gesture or the back button; computers get a quiet link. */}
+        <Link to="/lab/$category" params={{ category: slug }} className="link-u meta mb-6 hidden text-[0.6875rem] text-paper/55 hover:text-paper md:inline-block">← {title(c.slug, c.title)}</Link>
         <p className="meta text-[0.6875rem] text-paper/50">{title(c.slug, c.title)} · {s.count} {p(s.count, FRAMES)}{where ? ` · ${where}` : ""}</p>
         <h1 className="display mt-2 text-5xl leading-none md:text-7xl">{s.title}</h1>
       </div>

@@ -31,19 +31,25 @@ function LabCategory() {
   const total = sessions.reduce((n, s) => n + s.count, 0);
   return (
     <main className="min-h-svh bg-[oklch(0.16_0_0)] pb-24 text-paper">
-      <div className="mx-auto max-w-[1400px] px-4 pt-24 md:px-10 md:pt-32">
+      <div className="mx-auto max-w-[1400px] px-4 pt-14 md:px-10 md:pt-24">
         <p className="meta text-[0.6875rem] text-paper/50">Test page · {String(sessions.length).padStart(2, "0")} shoots · {total} {p(total, FRAMES)}</p>
         <h1 className="display mt-2 text-5xl leading-none md:text-7xl">{title(c.slug, c.title)}.</h1>
       </div>
 
-      {/* Category pills: glass only here, sticking to the top while scrolling. */}
-      <div className="sticky top-[76px] z-30 mx-auto mt-6 flex max-w-[1400px] px-4 md:px-10">
-        <nav className="flex max-w-full flex-wrap gap-1 rounded-[22px] border border-white/15 bg-black/45 p-1 shadow-[0_6px_24px_rgb(0_0_0/0.35)] backdrop-blur-xl">
-          {internalCategories.filter((x) => !x.videos.length).map((x) => (
-            <Link key={x.slug} to="/lab/$category" params={{ category: x.slug }} className={cn("rounded-full px-3.5 py-1.5 text-[0.625rem] uppercase tracking-[0.14em] transition-colors md:px-4 md:py-2 md:text-[0.6875rem]", x.slug === slug ? "bg-white text-black" : "text-white/75 hover:bg-white/10 hover:text-white")}>
-              {title(x.slug, x.title)}
-            </Link>
-          ))}
+      {/* Categories: one quiet row of words that sticks to the very top; on phones it slides sideways. */}
+      <div className="sticky top-0 z-30 mt-6 border-b border-white/10 bg-[oklch(0.16_0_0/0.86)] backdrop-blur-md" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+        <nav className="relative mx-auto max-w-[1400px]" aria-label="Categories">
+          <div className="flex gap-6 overflow-x-auto px-4 [scrollbar-width:none] md:gap-8 md:px-10 [&::-webkit-scrollbar]:hidden">
+            {internalCategories.filter((x) => !x.videos.length).map((x) => (
+              <Link key={x.slug} to="/lab/$category" params={{ category: x.slug }} replace
+                className={cn("meta relative shrink-0 whitespace-nowrap py-4 text-[0.6875rem] transition-colors", x.slug === slug ? "text-paper after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-paper" : "text-paper/50 hover:text-paper")}>
+                {title(x.slug, x.title)}
+              </Link>
+            ))}
+            <span aria-hidden className="w-2 shrink-0" />
+          </div>
+          {/* A soft edge on the right says the row goes on. */}
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[oklch(0.16_0_0)] to-transparent md:hidden" />
         </nav>
       </div>
 

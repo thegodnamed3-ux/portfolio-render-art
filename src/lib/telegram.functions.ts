@@ -12,7 +12,7 @@ export const telegramStatus = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { tgApi } = await import("@/lib/telegram.server");
-    if (!process.env["TELEGRAM_BOT_TOKEN"] || !process.env["TELEGRAM_CHAT_ID"]) return { configured: false, webhook: null as string | null };
+    if (!process.env["TELEGRAM_BOT_TOKEN"] || !process.env["TELEGRAM_CHAT_ID"]) return { configured: false, webhook: null as string | null, photos: false, lastError: null as string | null };
     const info = await tgApi("getWebhookInfo", {});
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -20,7 +20,8 @@ export const telegramStatus = createServerFn({ method: "GET" })
       const { siteOrigin } = await import("@/lib/telegram.server");
       await checkExpiryReminders(supabaseAdmin, await siteOrigin());
     } catch { /* best effort */ }
-    return { configured: true, webhook: (info?.result?.url as string) || null };
+    const r = info?.result ?? {};
+    return { configured: true, webhook: (r.url as string) || null, photos: Array.isArray(r.allowed_updates) && (r.allowed_updates as string[]).includes("message"), lastError: (r.last_error_message as string) || null };
   });
 
 /** Points the bot's button presses at this site's /api/telegram (call it from the published site). */

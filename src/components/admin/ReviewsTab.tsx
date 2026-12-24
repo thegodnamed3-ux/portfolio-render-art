@@ -172,12 +172,15 @@ function TelegramPanel() {
       <p className="meta text-muted-foreground">Telegram</p>
       {!q.data.configured ? (
         <p className="text-xs text-muted-foreground">Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Lovable Cloud to get review alerts.</p>
-      ) : connected ? (
-        <p className="text-xs text-paper/80">Alerts on · Publish / Hide buttons work from Telegram.</p>
       ) : (
         <>
-          <p className="text-xs text-muted-foreground">Alerts on. Connect the Publish / Hide buttons — do it from the published site.</p>
-          <button className={btn} disabled={busy} onClick={run}>{busy ? "Connecting…" : "Connect buttons"}</button>
+          <p className="text-xs text-paper/80">
+            {connected ? "Buttons work from Telegram" : "Buttons not connected to this site"}
+            {" · "}{connected && q.data.photos ? "photos sent to the bot go to the Media library" : "photos from the bot: off"}
+            {q.data.lastError ? ` · last error: ${q.data.lastError}` : ""}
+          </p>
+          {/* Always offered: connecting again also switches on photos for a bot connected before. */}
+          <button className={btn} disabled={busy} onClick={run}>{busy ? "Connecting…" : connected && q.data.photos ? "Reconnect" : "Connect buttons and photos"}</button>
         </>
       )}
     </div>

@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ContactSection } from "@/components/ContactSection";
@@ -418,8 +418,11 @@ function Gallery({ d, access }: { d: Delivery; access: AccessKey }) {
               const named = groups.filter((g) => g.folder !== null).map((g) => g.folder!);
               const top = named.length > 1 && named.every((n) => n.includes(" / ") && n.split(" / ")[0] === named[0]!.split(" / ")[0]) ? `${named[0]!.split(" / ")[0]} / ` : "";
               const label = (f: string) => (top && f.startsWith(top) ? f.slice(top.length) : f);
-              return groups.map((g) => (
-                <div key={g.folder ?? ""}>
+              return (<>
+                {/* Quick jumps between folders: sits above the first folder, then sticks to the top while scrolling. */}
+                {groups.length > 1 && titled && <FolderBar items={groups.map((g, gi) => ({ id: `folder-${gi}`, label: g.folder !== null ? label(g.folder) : "—", count: g.items.length }))} />}
+                {groups.map((g, gi) => (
+                <div key={g.folder ?? ""} id={`folder-${gi}`} style={{ scrollMarginTop: 88 }}>
                   {titled && <p className="meta mb-3 text-paper/80">{g.folder !== null ? label(g.folder) : "—"} <span className="text-paper/45">· {g.items.length}</span></p>}
                   <div style={{ containerType: "inline-size" }}>
 <ul
@@ -444,7 +447,8 @@ function Gallery({ d, access }: { d: Delivery; access: AccessKey }) {
             </ul>
                   </div>
                 </div>
-              ));
+              ))}
+              </>);
             })()}
           </div>
         )}
@@ -551,5 +555,46 @@ function Tile({ f, mark, onOpen, onFavorite, onNote, onDownload }: {
         <DownloadIcon className="size-4" />
       </a>}
     </li>
+  );
+}
+
+/**
+ * Folder buttons above the first folder. While scrolling they stay at the top of the screen; a tap scrolls
+ * smoothly to that folder, and the folder being looked at is highlighted. On phones the row scrolls sideways.
+ */
+function FolderBar({ items }: { items: { id: string; label: string; count: number }[] }) {
+  const [active, setActive] = useState(items[0]?.id ?? "");
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const els = items.map((i) => document.getElementById(i.id)).filter((e): e is HTMLElement => !!e);
+    if (!els.length || typeof IntersectionObserver === "undefined") return;
+    const seen = new Map<string, number>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target.id, e.isIntersecting ? e.boundingClientRect.top : Infinity));
+      // The folder whose top is closest to (and not far below) the bar counts as the one being looked at.
+      const visible = [...seen].filter(([, top]) => top !== Infinity).sort((a, b) => Math.abs(a[1] - 90) - Math.abs(b[1] - 90));
+      if (visible[0]) setActive(visible[0][0]);
+    }, { rootMargin: "-80px 0px -45% 0px", threshold: [0, 0.01] });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.map((i) => i.id).join()]);
+  // Keep the highlighted button in view on phones.
+  useEffect(() => { bar.current?.querySelector<HTMLElement>(`[data-id="${active}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }); }, [active]);
+  const go = (id: string) => {
+    setActive(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  };
+  return (
+    <div className="sticky top-3 z-30 -mx-1 mb-2 flex justify-start">
+      <div ref={bar} role="navigation" aria-label="Folders" className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-white/15 bg-black/45 p-1 shadow-[0_6px_24px_rgb(0_0_0/0.35)] backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {items.map((i) => (
+          <button key={i.id} type="button" data-id={i.id} onClick={() => go(i.id)} aria-current={active === i.id ? "true" : undefined}
+            className={cn("shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[0.6875rem] uppercase tracking-[0.14em] transition-colors duration-200", active === i.id ? "bg-white text-black" : "text-white/80 hover:bg-white/10 hover:text-white")}>
+            {i.label} <span className={active === i.id ? "text-black/50" : "text-white/45"}>{i.count}</span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

@@ -33,11 +33,11 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       // Link previews show the Gor Arsakjan logo on dark, not a photo.
-      { property: "og:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=3" },
+      { property: "og:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=4" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Gor Arsakjan" },
-      { name: "twitter:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=3" },
+      { name: "twitter:image", content: "https://www.thegodnamed.ee/brand/og.jpg?v=4" },
     ],
     // What Google reads about the business: who, where, how to reach, and the approved reviews.
     scripts: [{ type: "application/ld+json", children: JSON.stringify(businessSchema(loaderData?.hero?.[0]?.src ?? photos[10]!.src, loaderData?.reviews ?? [])) }],

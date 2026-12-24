@@ -2,6 +2,7 @@ import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { useFadeIn } from "@/components/Frame";
 import { cn } from "@/lib/utils";
 import { withLang } from "@/lib/seo";
+import { warmUp } from "@/lib/photo-src";
 import { ensureCategories, getCategory } from "@/content/categories";
 import { getPublishedShoot } from "@/lib/portfolio.functions";
 import { usePhotoAlt } from "@/lib/alt";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/gallery/$category_/$shoot")({
     if (!c) throw notFound();
     const s = await getPublishedShoot({ data: { id: params.shoot } });
     if (!s || (s.category !== c.slug && !(s.alsoIn ?? []).includes(c.slug))) throw notFound();
+    await warmUp([s.images[0]?.src, ...s.images.slice(1, 4).map((i) => i.sm)].filter((x): x is string => !!x));
     return { slug: c.slug, shoot: { id: s.id, title: s.title, photos: s.images, cover: s.cover.sm ?? s.cover.src, location: s.location, year: s.year } };
   },
   head: (ctx) => {

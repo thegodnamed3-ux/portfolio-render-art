@@ -1,6 +1,7 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { withLang } from "@/lib/seo";
 import { VideoGallery } from "@/components/Gallery";
+import { warmUp } from "@/lib/photo-src";
 import { useFadeIn } from "@/components/Frame";
 import { ensureCategories, getCategory, internalCategories } from "@/content/categories";
 import type { Session } from "@/content/sessions";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/$category")({
     const c = getCategory(params.category);
     if (!c) throw notFound();
     const sessions = c.videos.length ? [] : await getPublishedSessions({ data: { category: c.slug } });
+    await warmUp(sessions.slice(0, 3).flatMap((x) => [x.cover.sm, ...x.images.slice(1, 5).map((i) => i.sm)]));
     return { slug: c.slug, sessions };
   },
   head: (ctx) => {

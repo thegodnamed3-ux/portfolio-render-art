@@ -257,13 +257,13 @@ function StackPreview({ s, eager, demo, count }: { s: Session; eager: boolean; d
   const alt = usePhotoAlt()(s.category, s.title);
   const under = s.images.slice(1, 3);
   // Cards underneath peek out at the top-right, a little turned, so a cover reads as a set of photos.
-  const peek = [{ x: 9, y: -9, r: 2.2 }, { x: 17, y: -16, r: 4.4 }];
+  const peek = [{ x: 5, y: -5, r: 1.2 }, { x: 10, y: -10, r: 2.4 }];
   return (
-    <div className="pr-[20px] pt-[18px]">
+    <div className="pr-[13px] pt-[12px]">
       <div className="relative" style={{ aspectRatio: `${s.cover.w} / ${s.cover.h}` }}>
         {under.map((p, k) => (
-          <div key={k} aria-hidden className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal ring-1 ring-paper/15 transition-transform duration-500 group-hover:translate-x-1" style={{ transform: `translate(${peek[k]!.x}px, ${peek[k]!.y}px) rotate(${peek[k]!.r}deg)`, zIndex: 2 - k, transformOrigin: "bottom left" }}>
-            <img src={p.sm} alt="" loading="lazy" className={`h-full w-full object-cover transition-[filter] duration-500 ${demo ? "brightness-[0.9]" : "brightness-[0.72]"}`} />
+          <div key={k} aria-hidden className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal shadow-[0_0_0_1px_rgb(0_0_0/0.55),0_4px_14px_-6px_rgb(0_0_0/0.8)] ring-1 ring-inset ring-paper/45 transition-transform duration-500 group-hover:translate-x-1" style={{ transform: `translate(${peek[k]!.x}px, ${peek[k]!.y}px) rotate(${peek[k]!.r}deg)`, zIndex: 2 - k, transformOrigin: "bottom left" }}>
+            <img src={p.sm} alt="" loading="lazy" className={`h-full w-full object-cover transition-[filter] duration-500 ${demo ? "brightness-[0.8]" : "brightness-[0.6]"}`} />
           </div>
         ))}
         {/* Hint on the first card: a tap (press + ripple), since a cover opens with a tap. */}
@@ -272,7 +272,7 @@ function StackPreview({ s, eager, demo, count }: { s: Session; eager: boolean; d
           animate={demo ? { scale: [1, 1, 0.95, 1] } : { scale: 1 }}
           transition={{ duration: 0.9, ease: "easeOut", times: [0, 0.3, 0.5, 1] }}
         >
-        <div className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal shadow-[0_18px_40px_-18px_oklch(0_0_0/0.9)] ring-1 ring-paper/10 transition-transform duration-500 group-hover:-translate-x-1 group-hover:-translate-y-1">
+        <div className="absolute inset-0 overflow-hidden rounded-[12px] bg-charcoal shadow-[0_0_0_1px_rgb(0_0_0/0.6),0_18px_40px_-18px_oklch(0_0_0/0.9)] ring-1 ring-inset ring-paper/20 transition-transform duration-500 group-hover:-translate-x-1 group-hover:-translate-y-1">
           {/* Small screens load the light copy: dozens of full-size covers could run a phone out of memory. */}
           <img src={s.cover.sm} srcSet={`${s.cover.sm} 600w, ${s.cover.src} 1240w`} sizes="(min-width: 768px) 30vw, 46vw" alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />
           {/* How many photos are inside. */}

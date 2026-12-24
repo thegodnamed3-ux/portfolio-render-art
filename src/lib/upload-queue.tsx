@@ -19,7 +19,17 @@ let active = 0;
 const PARALLEL = 3;
 
 const emit = () => { items = [...items]; listeners.forEach((l) => l()); };
-const patch = (id: string, p: Partial<UploadItem>) => { items = items.map((i) => (i.id === id ? { ...i, ...p } : i)); listeners.forEach((l) => l()); };
+type UploadPatch = Partial<UploadItem> & { clearNote?: boolean };
+const patch = (id: string, p: UploadPatch) => {
+  items = items.map((i) => {
+    if (i.id !== id) return i;
+    const { clearNote, ...changes } = p;
+    const next: UploadItem = { ...i, ...changes };
+    if (clearNote) delete next.note;
+    return next;
+  });
+  listeners.forEach((l) => l());
+};
 
 function pump() {
   while (active < PARALLEL && jobs.length) {
@@ -59,7 +69,7 @@ export function enqueueUploads(files: File[], run: Job["run"]): Promise<void> {
 export function retryFailed() {
   const again = [...failedJobs.values()];
   failedJobs.clear();
-  for (const job of again) { job.settle = undefined; jobs.push(job); patch(job.item.id, { status: "waiting", loaded: 0, note: undefined }); }
+  for (const job of again) { delete job.settle; jobs.push(job); patch(job.item.id, { status: "waiting", loaded: 0, clearNote: true }); }
   pump();
 }
 export const clearFinished = () => {

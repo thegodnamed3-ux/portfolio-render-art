@@ -522,6 +522,7 @@ export type Database = {
       site_settings: {
         Row: {
           about_image: Json | null
+          categories: Json | null
           featured_columns: number | null
           featured_columns_mobile: number | null
           featured_spotlight: Json | null
@@ -536,6 +537,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           about_image?: Json | null
+          categories?: Json | null
           featured_columns?: number | null
           featured_columns_mobile?: number | null
           featured_spotlight?: Json | null
@@ -549,6 +551,7 @@ export type Database = {
         }
         Update: {
           about_image?: Json | null
+          categories?: Json | null
           featured_columns?: number | null
           featured_columns_mobile?: number | null
           featured_spotlight?: Json | null

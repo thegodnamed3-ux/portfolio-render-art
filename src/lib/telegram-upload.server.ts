@@ -102,7 +102,7 @@ export async function handleTelegramMessage(msg: any, given?: { folder: string |
     const out = res?.ok ? ((await res.json().catch(() => null)) as { ok?: boolean; result?: string } | null) : null;
     if (out?.ok) await react(msg, out.result === "skipped" ? "🤝" : "👌");
     else await reply(msg, `Could not send this to ${where.target === "hora" ? "HŌRA Studios" : "the Gor Arsakjan site"}${out?.result ? `: ${out.result}` : ""}.`);
-    return { ok: !!out?.ok, result: out?.result };
+    return { ok: !!out?.ok, ...(out?.result === undefined ? {} : { result: out.result }) };
   }
 
   const file = doc ?? photo;

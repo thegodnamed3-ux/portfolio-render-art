@@ -673,7 +673,7 @@ function ShootEditor({ shoot, shoots, links, byId, refresh, onClose, onSelect }:
   const check = <T,>(r: { error: { message: string } | null; data?: T | null }) => { if (r.error) throw new Error(r.error.message); return r.data as T; };
 
   const save = (status?: string) => act(async () => {
-    const patch: Partial<Shoot> = { title: title.trim() || "Untitled session", album: album.trim() || null };
+    const patch: Partial<Omit<Shoot, "also_in">> = { title: title.trim() || "Untitled session", album: album.trim() || null };
     if (category !== shoot.category) { patch.category = category; patch.sort_order = shoots.filter((s) => s.category === category).length; }
     if (status) patch.status = status;
     check(await supabase.from("photoshoots").update(patch).eq("id", shoot.id));

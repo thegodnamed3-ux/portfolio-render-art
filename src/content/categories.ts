@@ -57,7 +57,9 @@ export function applySiteCategories(list: SiteCategory[] | null | undefined) {
   allCategories = rows.filter((r) => r && r.slug && r.title).map((r) => {
     const known = builtIn.find((c) => c.slug === r.slug);
     const base = known ?? cat(r.slug, r.title, []);
-    return { ...base, title: r.title, description: r.description || base.description.replace(known?.title ?? r.title, r.title), ...(r.external ? { external: r.external } : { external: undefined }), hidden: !!r.hidden };
+    const baseWithoutExternal = { ...base };
+    delete baseWithoutExternal.external;
+    return { ...baseWithoutExternal, title: r.title, description: r.description || base.description.replace(known?.title ?? r.title, r.title), ...(r.external ? { external: r.external } : {}), hidden: !!r.hidden };
   });
   categoryTitles = Object.fromEntries(rows.map((r) => [r.slug, { en: r.title, ...(r.et ? { et: r.et } : {}), ...(r.ru ? { ru: r.ru } : {}) }]));
   categories = allCategories.filter((c) => !c.hidden);

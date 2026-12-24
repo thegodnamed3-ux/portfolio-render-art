@@ -239,6 +239,13 @@
       "when": 1798047912801,
       "tag": "0033_apply_delivery_folders",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798120626988,
+      "tag": "0034_apply_site_categories",
+      "breakpoints": true
     }
   ]
 }

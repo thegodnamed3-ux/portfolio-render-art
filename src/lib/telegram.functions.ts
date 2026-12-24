@@ -34,7 +34,7 @@ export const connectTelegramButtons = createServerFn({ method: "POST" })
     const origin = await siteOrigin();
     if (!origin.startsWith("https://")) throw new Error("Open the studio on the published site (https) and try again.");
     const url = `${origin}/api/telegram`;
-    const r = await tgApi("setWebhook", { url, secret_token: secret, allowed_updates: ["callback_query"], drop_pending_updates: true });
+    const r = await tgApi("setWebhook", { url, secret_token: secret, allowed_updates: ["callback_query", "message"], drop_pending_updates: true });
     if (!r?.ok) throw new Error(r?.description ?? "Telegram did not accept the address");
     return { url };
   });

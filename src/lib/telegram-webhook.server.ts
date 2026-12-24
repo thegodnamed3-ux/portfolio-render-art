@@ -7,11 +7,25 @@ import { reviewMessage, tgApi, webhookSecret, withSite } from "@/lib/telegram.se
  */
 export async function handleTelegramUpdate(request: Request): Promise<Response> {
   const ok = () => new Response("ok");
+  // The other site handing over a photo message (both sites on one bot): save it in this library.
+  const forwarded = request.headers.get("x-studio-forward");
+  if (forwarded) {
+    const { forwardSecret, handleTelegramMessage } = await import("@/lib/telegram-upload.server");
+    if (forwarded !== (await forwardSecret())) return new Response("forbidden", { status: 403 });
+    const body = (await request.json().catch(() => null)) as { message?: unknown; folder?: string | null } | null;
+    return Response.json(body?.message ? await handleTelegramMessage(body.message, { folder: body.folder ?? null }) : { ok: false });
+  }
   const secret = await webhookSecret();
   if (!secret || request.headers.get("x-telegram-bot-api-secret-token") !== secret) return new Response("forbidden", { status: 403 });
 
   let update: any;
   try { update = await request.json(); } catch { return ok(); }
+  // Photos sent to the bot go to the media library.
+  if (update?.message) {
+    const { handleTelegramMessage } = await import("@/lib/telegram-upload.server");
+    await handleTelegramMessage(update.message);
+    return ok();
+  }
   const cb = update?.callback_query;
   if (!cb) return ok();
 

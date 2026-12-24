@@ -150,13 +150,15 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+let appliedFrom: unknown = undefined;
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const standalone = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, "") === "/links" });
   const loaded = Route.useLoaderData();
   const lang = loaded?.lang ?? "en";
   // Same categories on the server and in the browser before anything renders.
-  applySiteCategories(loaded?.categories ?? null);
+  // Only when the loaded list itself changes, so a save in the studio is not undone by a re-render.
+  if (appliedFrom !== loaded) { appliedFrom = loaded; applySiteCategories(loaded?.categories ?? null); }
   // Tells the safety-net script in <head> that scripts are running and animations are in charge.
   useEffect(() => { document.documentElement.dataset["hydrated"] = "1"; }, []);
 
